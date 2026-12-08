@@ -3,7 +3,7 @@
     <!-- Header bar -->
     <div class="flex items-center justify-between mb-6">
       <p class="text-sm text-gray-500">{{ vouchers.total }} voucher terdaftar</p>
-      <button @click="openCreate" class="bg-amber-700 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
+      <button @click="openCreate" class="bg-brand-700 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
         <span class="text-base leading-none">+</span> Buat Voucher
       </button>
     </div>
@@ -30,7 +30,7 @@
           <tbody class="divide-y divide-gray-100">
             <tr v-for="v in vouchers.data" :key="v.id" class="hover:bg-gray-50 transition-colors">
               <td class="px-5 py-3">
-                <span class="font-mono font-bold text-amber-700 tracking-wider">{{ v.code }}</span>
+                <span class="font-mono font-bold text-brand-700 tracking-wider">{{ v.code }}</span>
               </td>
               <td class="px-5 py-3 text-gray-600 max-w-xs truncate">{{ v.description ?? '—' }}</td>
               <td class="px-5 py-3 font-medium text-gray-800">
@@ -87,7 +87,7 @@
             :class="[
               'px-3 py-1.5 rounded-xl text-sm font-medium transition-colors',
               page === vouchers.current_page
-                ? 'bg-amber-700 text-white'
+                ? 'bg-brand-700 text-white'
                 : 'border border-gray-300 hover:bg-gray-50',
               page === '...' ? 'cursor-default border-none hover:bg-transparent' : ''
             ]"
@@ -118,19 +118,19 @@
           <form @submit.prevent="submitForm" class="p-6 space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Kode Voucher <span class="text-red-500">*</span></label>
-              <input v-model="form.code" type="text" class="input uppercase w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" placeholder="Contoh: HEMAT20" :disabled="modal.isEdit" required />
+              <input v-model="form.code" type="text" class="input uppercase w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="Contoh: HEMAT20" :disabled="modal.isEdit" required />
               <p v-if="errors.code" class="text-red-500 text-xs mt-1">{{ errors.code }}</p>
             </div>
 
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-              <input v-model="form.description" type="text" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" placeholder="Contoh: Diskon 20% untuk semua menu" />
+              <input v-model="form.description" type="text" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="Contoh: Diskon 20% untuk semua menu" />
             </div>
 
             <div class="grid grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tipe Diskon <span class="text-red-500">*</span></label>
-                <select v-model="form.discount_type" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" required>
+                <select v-model="form.discount_type" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" required>
                   <option value="percentage">Persentase (%)</option>
                   <option value="fixed">Nominal Tetap (Rp)</option>
                 </select>
@@ -140,7 +140,7 @@
                   Nilai Diskon <span class="text-red-500">*</span>
                   <span class="text-gray-400 font-normal">({{ form.discount_type === 'percentage' ? '%' : 'Rp' }})</span>
                 </label>
-                <input v-model.number="form.discount_value" type="number" min="0" :max="form.discount_type === 'percentage' ? 100 : undefined" step="any" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" required />
+                <input v-model.number="form.discount_value" type="number" min="0" :max="form.discount_type === 'percentage' ? 100 : undefined" step="any" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" required />
                 <p v-if="errors.discount_value" class="text-red-500 text-xs mt-1">{{ errors.discount_value }}</p>
               </div>
             </div>
@@ -148,27 +148,27 @@
             <div class="grid grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Min. Total Pesanan (Rp)</label>
-                <input v-model.number="form.min_order" type="number" min="0" step="500" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" placeholder="0" />
+                <input v-model.number="form.min_order" type="number" min="0" step="500" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="0" />
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Maks. Penggunaan</label>
-                <input v-model.number="form.max_uses" type="number" min="1" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" placeholder="Kosongkan = tak terbatas" />
+                <input v-model.number="form.max_uses" type="number" min="1" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="Kosongkan = tak terbatas" />
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Berlaku Dari</label>
-                <input v-model="form.valid_from" type="date" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" />
+                <input v-model="form.valid_from" type="date" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Berlaku Sampai</label>
-                <input v-model="form.valid_until" type="date" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" />
+                <input v-model="form.valid_until" type="date" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
               </div>
             </div>
 
             <div class="flex items-center gap-3">
-              <input v-model="form.is_active" id="v_active" type="checkbox" class="w-4 h-4 accent-amber-600" />
+              <input v-model="form.is_active" id="v_active" type="checkbox" class="w-4 h-4 accent-brand-600" />
               <label for="v_active" class="text-sm font-medium text-gray-700">Voucher aktif</label>
             </div>
 
@@ -176,7 +176,7 @@
               <button type="button" @click="modal.open = false" class="flex-1 py-2 border border-gray-300 text-gray-600 rounded-xl text-sm hover:bg-gray-50 transition-colors">
                 Batal
               </button>
-              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-amber-700 hover:bg-amber-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
+              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-brand-700 hover:bg-brand-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
                 {{ submitting ? 'Menyimpan...' : (modal.isEdit ? 'Simpan Perubahan' : 'Buat Voucher') }}
               </button>
             </div>

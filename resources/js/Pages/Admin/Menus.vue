@@ -3,7 +3,7 @@
     <!-- Header bar -->
     <div class="flex items-center justify-between mb-6">
       <p class="text-sm text-gray-500">{{ menus.total }} item menu</p>
-      <button @click="openCreate" class="bg-amber-700 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
+      <button @click="openCreate" class="bg-brand-700 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
         <span class="text-base leading-none">+</span> Tambah Menu
       </button>
     </div>
@@ -30,7 +30,7 @@
           <tbody class="divide-y divide-gray-100">
             <tr v-for="menu in menus.data" :key="menu.id" class="hover:bg-gray-50 transition-colors">
               <td class="px-5 py-3">
-                <div class="w-12 h-12 rounded-xl overflow-hidden bg-amber-100 flex items-center justify-center text-xl flex-shrink-0">
+                <div class="w-12 h-12 rounded-xl overflow-hidden bg-brand-100 flex items-center justify-center text-xl flex-shrink-0">
                   <img v-if="menu.image_path" :src="asset('/storage/' + menu.image_path)" :alt="menu.name" class="w-full h-full object-cover" />
                   <span v-else>🍜</span>
                 </div>
@@ -40,7 +40,7 @@
                 <p class="text-gray-400 text-xs truncate max-w-xs">{{ menu.description }}</p>
               </td>
               <td class="px-5 py-3">
-                <span class="px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-700 font-medium capitalize">{{ menu.category }}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs bg-brand-100 text-brand-700 font-medium capitalize">{{ menu.category }}</span>
               </td>
               <td class="px-5 py-3 font-medium text-gray-700">{{ formatPrice(menu.price) }}</td>
               <td class="px-5 py-3">
@@ -84,7 +84,7 @@
             :class="[
               'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
               page === menus.current_page
-                ? 'bg-amber-700 text-white'
+                ? 'bg-brand-700 text-white'
                 : 'border border-gray-300 hover:bg-gray-50',
               page === '...' ? 'cursor-default border-none hover:bg-transparent' : ''
             ]"
@@ -115,24 +115,24 @@
           <form @submit.prevent="submitForm" class="p-6 space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Nama Menu <span class="text-red-500">*</span></label>
-              <input v-model="form.name" type="text" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" placeholder="Contoh: Bakmi Goreng Special" required />
+              <input v-model="form.name" type="text" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="Contoh: Bakmi Goreng Special" required />
               <p v-if="errors.name" class="text-red-500 text-xs mt-1">{{ errors.name }}</p>
             </div>
 
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-              <textarea v-model="form.description" rows="2" class="input resize-none w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" placeholder="Deskripsi singkat menu..."></textarea>
+              <textarea v-model="form.description" rows="2" class="input resize-none w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="Deskripsi singkat menu..."></textarea>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Harga (Rp) <span class="text-red-500">*</span></label>
-                <input v-model.number="form.price" type="number" min="0" step="500" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" required />
+                <input v-model.number="form.price" type="number" min="0" step="500" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" required />
                 <p v-if="errors.price" class="text-red-500 text-xs mt-1">{{ errors.price }}</p>
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Kategori <span class="text-red-500">*</span></label>
-                <select v-model="form.category" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" required>
+                <select v-model="form.category" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" required>
                   <option value="">Pilih kategori</option>
                   <option v-for="cat in categories" :key="cat" :value="cat" class="capitalize">{{ cat }}</option>
                 </select>
@@ -142,7 +142,7 @@
 
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Gambar Menu</label>
-              <input @input="onImageSelect" type="file" accept="image/*" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" />
+              <input @input="onImageSelect" type="file" accept="image/*" class="input w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
               <div v-if="imagePreview" class="mt-2">
                 <img :src="imagePreview" alt="Preview" class="w-20 h-20 object-cover rounded-xl" />
               </div>
@@ -150,7 +150,7 @@
             </div>
 
             <div class="flex items-center gap-3">
-              <input v-model="form.is_available" id="is_available" type="checkbox" class="w-4 h-4 accent-amber-600" />
+              <input v-model="form.is_available" id="is_available" type="checkbox" class="w-4 h-4 accent-brand-600" />
               <label for="is_available" class="text-sm font-medium text-gray-700">Menu tersedia</label>
             </div>
 
@@ -158,7 +158,7 @@
               <button type="button" @click="modal.open = false" class="flex-1 py-2 border border-gray-300 text-gray-600 rounded-xl text-sm hover:bg-gray-50 transition-colors">
                 Batal
               </button>
-              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-amber-700 hover:bg-amber-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
+              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-brand-700 hover:bg-brand-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
                 {{ submitting ? 'Menyimpan...' : (modal.isEdit ? 'Simpan Perubahan' : 'Tambah Menu') }}
               </button>
             </div>

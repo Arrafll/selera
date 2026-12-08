@@ -14,8 +14,8 @@
             <div class="p-4">
                 <div class="flex items-start">
                     <div class="flex-shrink-0">
-                        <div class="h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center">
-                            <svg class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div class="h-10 w-10 rounded-full bg-brand-100 flex items-center justify-center">
+                            <svg class="h-6 w-6 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
                         </div>
@@ -31,7 +31,7 @@
                         <div class="mt-3 flex gap-2">
                             <Link
                                 :href="route('admin.orders.index')"
-                                class="text-sm font-medium text-amber-600 hover:text-amber-500"
+                                class="text-sm font-medium text-brand-600 hover:text-brand-500"
                             >
                                 Lihat Pesanan
                             </Link>

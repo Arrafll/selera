@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('vouchers', function (Blueprint $table) {
             $table->id();
-            $table->string('code')->unique();
+            $table->foreignId('restaurant_id')->index()->constrained()->cascadeOnDelete();
+            $table->string('code');
             $table->string('description')->nullable();
             $table->enum('discount_type', ['percentage', 'fixed'])->default('percentage');
             $table->decimal('discount_value', 10, 2);
@@ -21,6 +22,8 @@ return new class extends Migration
             $table->date('valid_until')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
+
+            $table->unique(['restaurant_id', 'code']);
         });
     }
 

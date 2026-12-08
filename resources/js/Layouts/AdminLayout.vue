@@ -1,22 +1,19 @@
 <template>
-    <Head>
-        <link rel="icon" type="image/x-icon" :href="icon" />
-        <title>{{ title }} | Bakmi Admin</title>
-    </Head>
+    <Head :title="title" />
     <div class="min-h-screen bg-gray-100 flex">
         <!-- Sidebar -->
         <aside :class="[
-            'fixed inset-y-0 left-0 z-40 w-64 bg-amber-900 text-white flex flex-col transition-transform duration-300',
+            'fixed inset-y-0 left-0 z-40 w-64 bg-brand-900 text-white flex flex-col transition-transform duration-300',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full',
             'lg:translate-x-0 lg:static lg:inset-auto',
         ]">
             <!-- Brand -->
-            <div class="px-4 py-4 border-b border-amber-700 flex items-center gap-3">
-                <img :src="logo" :alt="title"
+            <div class="px-4 py-4 border-b border-brand-700 flex items-center gap-3">
+                <img v-if="branding.logo_url" :src="branding.logo_url" :alt="branding.name"
                     class="h-12 w-12 object-contain rounded-full bg-white p-0.5 flex-shrink-0" />
                 <div>
                     <p class="font-bold text-base leading-tight">{{ title }}</p>
-                    <p class="text-amber-300 text-xs">Halaman Manajemen</p>
+                    <p class="text-brand-300 text-xs">{{ branding.name || 'Halaman Manajemen' }}</p>
                 </div>
             </div>
 
@@ -27,8 +24,8 @@
                     <Link v-if="!item.children" :href="route(item.route)" :class="[
                         'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                         isActive(item.route)
-                            ? 'bg-amber-700 text-white'
-                            : 'text-amber-100 hover:bg-amber-800',
+                            ? 'bg-brand-700 text-white'
+                            : 'text-brand-100 hover:bg-brand-800',
                     ]">
                         <component :is="item.icon" class="w-4 h-4 flex-shrink-0" />
                         {{ item.label }}
@@ -39,19 +36,19 @@
                         <button type="button" @click="toggleGroup(item.label)" :class="[
                             'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                             groupHasActiveChild(item)
-                                ? 'bg-amber-800 text-white'
-                                : 'text-amber-100 hover:bg-amber-800',
+                                ? 'bg-brand-800 text-white'
+                                : 'text-brand-100 hover:bg-brand-800',
                         ]">
                             <component :is="item.icon" class="w-4 h-4 flex-shrink-0" />
                             <span class="flex-1 text-left">{{ item.label }}</span>
                             <ChevronDownIcon :class="['w-4 h-4 flex-shrink-0 transition-transform', isGroupOpen(item.label) ? 'rotate-180' : '']" />
                         </button>
-                        <div v-show="isGroupOpen(item.label)" class="mt-1 ml-4 pl-3 border-l border-amber-700 space-y-1">
+                        <div v-show="isGroupOpen(item.label)" class="mt-1 ml-4 pl-3 border-l border-brand-700 space-y-1">
                             <Link v-for="child in item.children" :key="child.route" :href="route(child.route)" :class="[
                                 'block px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                                 isActive(child.route)
-                                    ? 'bg-amber-700 text-white'
-                                    : 'text-amber-200 hover:bg-amber-800',
+                                    ? 'bg-brand-700 text-white'
+                                    : 'text-brand-200 hover:bg-brand-800',
                             ]">
                                 {{ child.label }}
                             </Link>
@@ -99,10 +96,6 @@
         <!-- Order Notification Toast -->
         <OrderNotification ref="orderNotification" />
 
-        <!-- Debug Pusher Status (remove in production) -->
-        <div v-if="false" class="fixed bottom-4 left-4 bg-black text-white text-xs p-2 rounded z-50">
-            Pusher: {{ pusherConnected ? 'Connected' : 'Disconnected' }}
-        </div>
         </div>
     </div>
 </template>
@@ -113,36 +106,32 @@ import { Link, router, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import { computed } from 'vue'
 import { Head } from '@inertiajs/vue3'
+import { SwatchIcon } from '@heroicons/vue/24/outline'
 import { HomeIcon, ClipboardDocumentListIcon, TicketIcon, QrCodeIcon, TagIcon, ArrowLeftEndOnRectangleIcon, SparklesIcon, ChevronDownIcon, DocumentChartBarIcon } from '@heroicons/vue/24/outline'
 import OrderNotification from '@/Components/OrderNotification.vue'
 import Pusher from 'pusher-js'
+import axios from 'axios'
 import Swal from 'sweetalert2'
-import { asset } from '@/utils/asset'
+import { useBranding } from '@/composables/useBranding'
 
 defineProps({
     title: {
         type: String,
         default: 'Admin',
     },
-    logo: {
-        type: String,
-        default: asset('/images/logo.jpeg'),
-    },
-    icon: {
-        type: String,
-        default: asset('/images/logo.ico'),
-    },
 })
 
 const page = usePage()
+const branding = useBranding()
 const user = page.props.auth?.user ?? { name: 'Admin' }
 const pusherConfig = page.props.pusher || {}
+const restaurantId = page.props.auth?.user?.restaurant_id
+const channelName = `private-restaurant.${restaurantId}.orders`
 
 const sidebarOpen = ref(false)
 const orderNotification = ref(null)
 let pusher = null
 let channel = null
-const pusherConnected = ref(false)
 
 function logout() {
     Swal.fire({
@@ -150,7 +139,7 @@ function logout() {
         text: 'Anda akan keluar dari panel admin',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#d97706',
+        confirmButtonColor: 'var(--brand-600)',
         cancelButtonColor: '#6b7280',
         confirmButtonText: 'Ya, Keluar',
         cancelButtonText: 'Batal',
@@ -164,7 +153,7 @@ function logout() {
 
 function initPusher() {
     try {
-        if (!pusherConfig.key) {
+        if (!pusherConfig.key || !restaurantId) {
             console.warn('Pusher key not configured')
             return
         }
@@ -172,26 +161,24 @@ function initPusher() {
         pusher = new Pusher(pusherConfig.key, {
             cluster: pusherConfig.cluster || 'ap1',
             forceTLS: true,
+            channelAuthorization: {
+                // axios sends the session cookie and X-XSRF-TOKEN by itself.
+                customHandler: ({ socketId, channelName }, callback) => {
+                    axios
+                        .post('/broadcasting/auth', { socket_id: socketId, channel_name: channelName })
+                        .then(({ data }) => callback(null, data))
+                        .catch((error) => callback(error, null))
+                },
+            },
         })
 
         console.log('Pusher initialized')
-
-        pusher.connection.bind('connected', () => {
-            console.log('Pusher connected')
-            pusherConnected.value = true
-        })
-
-        pusher.connection.bind('disconnected', () => {
-            console.log('Pusher disconnected')
-            pusherConnected.value = false
-        })
 
         pusher.connection.bind('error', (err) => {
             console.error('Pusher connection error:', err)
         })
 
-        channel = pusher.subscribe('admin-notifications')
-        console.log('Subscribed to admin-notifications channel')
+        channel = pusher.subscribe(channelName)
 
         channel.bind('new-order', (data) => {
             console.log('Received new-order event:', data)
@@ -223,7 +210,7 @@ onMounted(() => {
 onUnmounted(() => {
     if (channel) {
         channel.unbind('new-order')
-        pusher.unsubscribe('admin-notifications')
+        pusher.unsubscribe(channelName)
     }
     if (pusher) {
         pusher.disconnect()
@@ -251,6 +238,11 @@ const menus = [
         label: 'Data Menu',
         icon: ClipboardDocumentListIcon,
         route: 'admin.menus.index',
+    },
+    {
+        label: 'Branding',
+        icon: SwatchIcon,
+        route: 'admin.branding.edit',
     },
     {
         label: 'Voucher Promo',

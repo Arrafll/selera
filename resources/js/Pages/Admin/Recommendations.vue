@@ -11,7 +11,7 @@
         <Link :href="route('admin.criteria.index')" class="inline-block border border-gray-300 text-gray-600 text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-gray-50 transition-colors">
           Kelola Kriteria
         </Link>
-        <Link :href="route('admin.menu-scores.index')" class="inline-block bg-amber-700 hover:bg-amber-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+        <Link :href="route('admin.menu-scores.index')" class="inline-block bg-brand-700 hover:bg-brand-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
           Lihat Skor Menu
         </Link>
       </div>
@@ -24,17 +24,17 @@
           v-for="row in rows.slice(0, 3)"
           :key="row.menu.id"
           class="bg-white rounded-2xl shadow-sm p-5 flex items-center gap-4 border-2"
-          :class="row.rank === 1 ? 'border-amber-400' : 'border-transparent'"
+          :class="row.rank === 1 ? 'border-brand-400' : 'border-transparent'"
         >
-          <div class="w-14 h-14 rounded-xl overflow-hidden bg-amber-100 flex items-center justify-center text-2xl flex-shrink-0">
+          <div class="w-14 h-14 rounded-xl overflow-hidden bg-brand-100 flex items-center justify-center text-2xl flex-shrink-0">
             <img v-if="row.menu.image_path" :src="asset('/storage/' + row.menu.image_path)" :alt="row.menu.name" class="w-full h-full object-cover" />
             <span v-else>🍜</span>
           </div>
           <div class="min-w-0 flex-1">
-            <p class="text-xs font-semibold text-amber-700 mb-0.5">{{ medal(row.rank) }} Peringkat {{ row.rank }}</p>
+            <p class="text-xs font-semibold text-brand-700 mb-0.5">{{ medal(row.rank) }} Peringkat {{ row.rank }}</p>
             <p class="font-bold text-gray-800 truncate">{{ row.menu.name }}</p>
             <p class="text-sm text-gray-500">Skor {{ formatPercent(row.percentage) }}</p>
-            <p v-if="ratings[row.menu.id]" class="text-xs text-amber-600 mt-0.5">
+            <p v-if="ratings[row.menu.id]" class="text-xs text-brand-600 mt-0.5">
               ⭐ {{ Number(ratings[row.menu.id].average).toFixed(1) }} rating pelanggan
             </p>
           </div>
@@ -64,14 +64,14 @@
                   <td class="px-5 py-3 font-semibold text-gray-700">{{ medal(row.rank) }} {{ row.rank }}</td>
                   <td class="px-5 py-3">
                     <div class="flex items-center gap-3">
-                      <div class="w-10 h-10 rounded-lg overflow-hidden bg-amber-100 flex items-center justify-center text-lg flex-shrink-0">
+                      <div class="w-10 h-10 rounded-lg overflow-hidden bg-brand-100 flex items-center justify-center text-lg flex-shrink-0">
                         <img v-if="row.menu.image_path" :src="asset('/storage/' + row.menu.image_path)" :alt="row.menu.name" class="w-full h-full object-cover" />
                         <span v-else>🍜</span>
                       </div>
                       <div class="min-w-0">
                         <p class="font-medium text-gray-800 truncate max-w-[220px]">{{ row.menu.name }}</p>
                         <p class="text-gray-400 text-xs capitalize">{{ row.menu.category }}</p>
-                        <p v-if="ratings[row.menu.id]" class="text-[11px] text-amber-600">
+                        <p v-if="ratings[row.menu.id]" class="text-[11px] text-brand-600">
                           ⭐ {{ Number(ratings[row.menu.id].average).toFixed(1) }} ({{ ratings[row.menu.id].count }} rating pelanggan)
                         </p>
                       </div>
@@ -85,9 +85,9 @@
                   <td class="px-5 py-3">
                     <div class="flex items-center gap-3">
                       <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full bg-amber-500" :style="{ width: row.percentage + '%' }" />
+                        <div class="h-full rounded-full bg-brand-500" :style="{ width: row.percentage + '%' }" />
                       </div>
-                      <span class="font-semibold text-amber-700 text-sm w-16 text-right">{{ formatPercent(row.percentage) }}</span>
+                      <span class="font-semibold text-brand-700 text-sm w-16 text-right">{{ formatPercent(row.percentage) }}</span>
                     </div>
                   </td>
                   <td class="px-5 py-3 text-gray-400 text-center">
@@ -95,7 +95,7 @@
                   </td>
                 </tr>
                 <tr v-if="expanded.has(row.menu.id)">
-                  <td :colspan="5" class="bg-amber-50/50 px-5 py-4">
+                  <td :colspan="5" class="bg-brand-50/50 px-5 py-4">
                     <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Rincian Skor per Kriteria</p>
                     <div class="overflow-x-auto">
                       <table class="w-full text-xs">
@@ -108,13 +108,13 @@
                             <th class="pr-4 py-1">Kontribusi ke Skor</th>
                           </tr>
                         </thead>
-                        <tbody class="divide-y divide-amber-100">
+                        <tbody class="divide-y divide-brand-100">
                           <tr v-for="c in criteria" :key="c.id">
                             <td class="pr-4 py-1.5 font-medium text-gray-700">{{ c.name }}</td>
                             <td class="pr-4 py-1.5 text-gray-600">{{ row.raw[c.id] }} · {{ c.scale_labels[row.raw[c.id] - 1] }}</td>
                             <td class="pr-4 py-1.5 text-gray-600">{{ formatPercent(row.comparable[c.id] * 100) }}</td>
                             <td class="pr-4 py-1.5 text-gray-600">{{ c.weight }}%</td>
-                            <td class="pr-4 py-1.5 font-medium text-amber-700">{{ formatPercent(row.contribution[c.id] * 100) }}</td>
+                            <td class="pr-4 py-1.5 font-medium text-brand-700">{{ formatPercent(row.contribution[c.id] * 100) }}</td>
                           </tr>
                         </tbody>
                       </table>
@@ -134,7 +134,7 @@
         <div class="flex flex-wrap gap-2 mb-4">
           <span v-for="m in unscoredMenus" :key="m.id" class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs">{{ m.name }}</span>
         </div>
-        <Link :href="route('admin.menu-scores.index')" class="text-sm font-semibold text-amber-700 hover:text-amber-600">
+        <Link :href="route('admin.menu-scores.index')" class="text-sm font-semibold text-brand-700 hover:text-brand-600">
           Lihat detail skor menu →
         </Link>
       </div>

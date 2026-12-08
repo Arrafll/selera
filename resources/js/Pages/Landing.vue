@@ -1,5 +1,5 @@
 <template>
-    <CustomerLayout title="Selamat Datang di Bakmi Jawa Mas Agus!" subtitle="Sajian lezat pilihan kami">
+    <CustomerLayout :title="`Selamat Datang di ${company.name}!`" subtitle="Sajian lezat pilihan kami">
         <div class="page-root">
             <div class="grain-overlay" aria-hidden="true"></div>
 
@@ -10,16 +10,11 @@
                     <div class="hero-badge">✦ Buka Setiap Hari</div>
                     <h1 class="hero-name">{{ company.name }}</h1>
                     <p class="hero-tagline">{{ company.tagline }}</p>
-                    <p class="hero-desc text-justify">Di setiap mangkuk Bakmi Mas Agus, tersimpan dedikasi untuk
-                        menghadirkan rasa yang tidak hanya lezat, tetapi juga berkesan. Kami percaya bahwa makanan
-                        terbaik adalah yang mampu menghadirkan kehangatan dan kebersamaan.
-
-                        Menggunakan bahan berkualitas dan racikan bumbu khas, kami menghadirkan bakmi yang menggugah
-                        selera sekaligus menghadirkan rasa "rumah" di setiap suapan.</p>
+                    <p class="hero-desc text-justify">{{ company.description }}</p>
                 </div>
-                <div class="hero-image-wrap">
+                <div v-if="company.logo" class="hero-image-wrap">
                     <div class="hero-image-frame">
-                        <img :src="asset('/images/logo.jpeg')" alt="hero" class="hero-image" />
+                        <img :src="company.logo" :alt="company.name" class="hero-image" />
                     </div>
                     <div class="hero-image-accent" aria-hidden="true"></div>
                 </div>
@@ -37,20 +32,20 @@
                 <div class="info-row">
                     <div class="info-item">
                         <span class="info-label">
-                            <MapPinIcon class="w-4 h-4 text-amber-700 mr-1" />  Alamat
+                            <MapPinIcon class="w-4 h-4 text-brand-700 mr-1" />  Alamat
                         </span>
                         <p class="info-value">{{ company.address }}</p>
                     </div>
                     <div class="info-divider-v" aria-hidden="true"></div>
                     <div class="info-item">
-                        <span class="info-label"><PhoneIcon class="w-4 h-4 text-amber-700 mr-1" /> Telepon</span>
+                        <span class="info-label"><PhoneIcon class="w-4 h-4 text-brand-700 mr-1" /> Telepon</span>
                         <p class="info-value">{{ company.phone }}</p>
                     </div>
                 </div>
 
                 <!-- Jam Buka -->
                 <div class="hours-block">
-                    <span class="info-label"><ClockIcon class="w-4 h-4 text-amber-700 mr-1" /> Jam Buka</span>
+                    <span class="info-label"><ClockIcon class="w-4 h-4 text-brand-700 mr-1" /> Jam Buka</span>
                     <ul class="hours-list">
                         <li v-for="(hours, day) in company.opening_hours" :key="day">
                             <span class="hours-day">{{ day }}</span>
@@ -69,7 +64,6 @@
 import CustomerLayout from '@/Layouts/CustomerLayout.vue'
 import AppFooter from '@/Components/AppFooter.vue'
 import { MapPinIcon, ClockIcon, PhoneIcon } from '@heroicons/vue/24/outline'
-import { asset } from '@/utils/asset'
 
 const props = defineProps({
     company: {
@@ -85,9 +79,9 @@ const props = defineProps({
 /* ── Root ─────────────────────────────────────────── */
 .page-root {
     min-height: 100vh;
-    background-color: #fef3e2;
+    background-color: var(--brand-50);
     font-family: 'DM Sans', sans-serif;
-    color: #2c1a09;
+    color: var(--brand-950);
     position: relative;
     overflow-x: hidden;
 }
@@ -124,9 +118,9 @@ const props = defineProps({
     font-weight: 500;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #92400e;
-    background: rgba(146, 64, 14, 0.08);
-    border: 1px solid rgba(146, 64, 14, 0.2);
+    color: var(--brand-800);
+    background: color-mix(in srgb, var(--brand-800) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brand-800) 20%, transparent);
     padding: 5px 14px;
     border-radius: 100px;
     margin-bottom: 24px;
@@ -138,7 +132,7 @@ const props = defineProps({
     font-size: clamp(3rem, 7vw, 5.5rem);
     font-weight: 600;
     line-height: 1.0;
-    color: #1c0a00;
+    color: var(--brand-950);
     letter-spacing: -0.02em;
     margin: 0 0 14px;
     animation: fadeUp 0.5s 0.1s ease both;
@@ -148,7 +142,7 @@ const props = defineProps({
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
     font-size: 1.4rem;
-    color: #92400e;
+    color: var(--brand-800);
     margin: 0 0 20px;
     line-height: 1.5;
     animation: fadeUp 0.5s 0.2s ease both;
@@ -157,7 +151,7 @@ const props = defineProps({
 .hero-desc {
     font-size: 0.9rem;
     line-height: 1.8;
-    color: #5a3a1a;
+    color: var(--brand-900);
     margin: 0;
     white-space: pre-line;
     animation: fadeUp 0.5s 0.3s ease both;
@@ -176,8 +170,8 @@ const props = defineProps({
     z-index: 2;
     border-radius: 220px 220px 160px 160px;
     overflow: hidden;
-    border: 3px solid rgba(146, 64, 14, 0.15);
-    box-shadow: 0 24px 64px rgba(146, 64, 14, 0.15);
+    border: 3px solid color-mix(in srgb, var(--brand-800) 15%, transparent);
+    box-shadow: 0 24px 64px color-mix(in srgb, var(--brand-800) 15%, transparent);
 }
 
 .hero-image {
@@ -192,7 +186,7 @@ const props = defineProps({
     inset: -12px -12px 12px 12px;
     z-index: 1;
     border-radius: 220px 220px 160px 160px;
-    border: 2px dashed rgba(146, 64, 14, 0.2);
+    border: 2px dashed color-mix(in srgb, var(--brand-800) 20%, transparent);
 }
 
 /* ── Divider ──────────────────────────────────────── */
@@ -204,7 +198,7 @@ const props = defineProps({
     justify-content: center;
     gap: 24px;
     padding: 20px 0;
-    color: #b45309;
+    color: var(--brand-700);
     font-size: 10px;
     letter-spacing: 0.5em;
 }
@@ -215,11 +209,11 @@ const props = defineProps({
     flex: 1;
     max-width: 200px;
     height: 1px;
-    background: linear-gradient(to right, transparent, rgba(180, 83, 9, 0.35));
+    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--brand-700) 35%, transparent));
 }
 
 .section-divider::after {
-    background: linear-gradient(to left, transparent, rgba(180, 83, 9, 0.35));
+    background: linear-gradient(to left, transparent, color-mix(in srgb, var(--brand-700) 35%, transparent));
 }
 
 /* ── Info Strip ───────────────────────────────────── */
@@ -238,8 +232,8 @@ const props = defineProps({
 .info-row {
     display: flex;
     align-items: stretch;
-    background: rgba(146, 64, 14, 0.05);
-    border: 1px solid rgba(146, 64, 14, 0.1);
+    background: color-mix(in srgb, var(--brand-800) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brand-800) 10%, transparent);
     border-radius: 16px;
     overflow: hidden;
 }
@@ -254,14 +248,14 @@ const props = defineProps({
 
 .info-divider-v {
     width: 1px;
-    background: rgba(146, 64, 14, 0.1);
+    background: color-mix(in srgb, var(--brand-800) 10%, transparent);
     margin: 16px 0;
 }
 
 /* Hours block */
 .hours-block {
-    background: rgba(146, 64, 14, 0.05);
-    border: 1px solid rgba(146, 64, 14, 0.1);
+    background: color-mix(in srgb, var(--brand-800) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brand-800) 10%, transparent);
     border-radius: 16px;
     padding: 14px 20px;
     display: flex;
@@ -282,7 +276,7 @@ const props = defineProps({
     font-weight: 690;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #92400e;
+    color: var(--brand-800);
     margin-bottom: 4px;
 }
 
@@ -290,7 +284,7 @@ const props = defineProps({
     font-family: serif;
     font-size: 1.1rem;
     font-weight: 600;
-    color: #a7501d;
+    color: var(--brand-700);
     margin: 0;
     line-height: 1.4;
 }
@@ -310,8 +304,8 @@ const props = defineProps({
     display: flex;
     align-items: center;
     gap: 5px;
-    background: rgba(146, 64, 14, 0.07);
-    border: 1px solid rgba(146, 64, 14, 0.12);
+    background: color-mix(in srgb, var(--brand-800) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brand-800) 12%, transparent);
     border-radius: 100px;
     padding: 3px 12px 3px 10px;
 }
@@ -319,14 +313,14 @@ const props = defineProps({
 .hours-day {
     font-size: 13px;
     font-weight: 500;
-    color: #4a2910;
+    color: var(--brand-900);
 }
 
 .hours-time {
     font-family: serif;
     font-size: 13px;
     font-weight: 600;
-    color: #92400e;
+    color: var(--brand-800);
 }
 
 .hours-time::before {

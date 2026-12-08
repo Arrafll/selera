@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Http\Controllers\CartController;
+use App\Support\Branding;
+use App\Support\CurrentRestaurant;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -38,13 +40,15 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $sessionId = $request->session()->get('table.session_id');
-        $cart      = $sessionId ? CartController::cartForSession($sessionId) : [];
+        $cart      = $sessionId && app(CurrentRestaurant::class)->has()
+            ? CartController::cartForSession($sessionId)
+            : [];
         $cartCount = array_sum(array_column($cart, 'quantity'));
 
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user()?->only('name', 'email'),
+                'user' => $request->user()?->only('name', 'email', 'restaurant_id'),
             ],
             'flash' => [
                 'success'  => fn() => $request->session()->get('success'),
@@ -64,10 +68,21 @@ class HandleInertiaRequests extends Middleware
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
-            'pusher' => [
-                'key' => env('PUSHER_APP_KEY'),
-                'cluster' => env('PUSHER_APP_CLUSTER'),
+            // Browser tab name: the platform for staff pages, else the restaurant.
+            'siteName' => fn() => $request->is('admin', 'admin/*', 'superadmin', 'superadmin/*')
+                ? Branding::PLATFORM_NAME
+                : Branding::title(app(CurrentRestaurant::class)->get()),
+            // Resolved late, after the tenant is known. Defaults when there is none.
+            'restaurant' => fn() => [
+                'branding' => Branding::for(app(CurrentRestaurant::class)->get()),
             ],
+            // Only the admin panel listens for events; customers get nothing.
+            'pusher' => fn() => $request->user()?->isOwner()
+                ? [
+                    'key' => config('broadcasting.connections.pusher.key'),
+                    'cluster' => config('broadcasting.connections.pusher.options.cluster'),
+                ]
+                : null,
         ];
     }
 }

@@ -9,8 +9,8 @@
         @click="$emit('update:modelValue', i + 1)"
         class="px-3 py-2 rounded-xl text-xs font-medium border transition-colors"
         :class="modelValue === i + 1
-          ? 'bg-amber-700 border-amber-700 text-white'
-          : 'bg-white border-gray-300 text-gray-600 hover:border-amber-400 hover:text-amber-700'"
+          ? 'bg-brand-700 border-brand-700 text-white'
+          : 'bg-white border-gray-300 text-gray-600 hover:border-brand-400 hover:text-brand-700'"
       >
         {{ label }}
       </button>

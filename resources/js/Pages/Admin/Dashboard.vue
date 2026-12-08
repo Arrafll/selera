@@ -23,7 +23,7 @@
                 <div class="flex-1 flex items-end gap-2 min-h-[220px]">
                     <div v-for="(d, i) in weeklyOrders" :key="i" class="flex-1 flex flex-col items-center justify-end gap-1 h-full">
                         <span class="text-xs text-gray-500">{{ d.count }}</span>
-                        <div class="w-full bg-amber-500 rounded-t-md min-h-[6px]"
+                        <div class="w-full bg-brand-500 rounded-t-md min-h-[6px]"
                             :style="{ height: Math.max(4, maxWeekly > 0 ? (d.count / maxWeekly * 100) : 0) + '%' }" />
                         <span class="text-xs text-gray-400">{{ d.day }}</span>
                     </div>
@@ -34,7 +34,7 @@
             <div class="bg-white rounded-2xl shadow-sm p-6">
                 <div class="flex items-center justify-between mb-5">
                     <h2 class="text-base font-semibold text-gray-700">Menu Rekomendasi</h2>
-                    <Link :href="route('admin.recommendations.index')" class="text-xs text-amber-700 hover:text-amber-800 font-medium">
+                    <Link :href="route('admin.recommendations.index')" class="text-xs text-brand-700 hover:text-brand-800 font-medium">
                         Lihat semua →
                     </Link>
                 </div>
@@ -45,17 +45,17 @@
                 <div v-else class="space-y-4">
                     <div v-for="item in topRecommendations" :key="item.id" class="flex items-center gap-3">
                         <span class="w-6 text-center text-base flex-shrink-0">{{ medal(item.rank) }}</span>
-                        <div class="w-10 h-10 rounded-lg overflow-hidden bg-amber-100 flex items-center justify-center text-lg flex-shrink-0">
+                        <div class="w-10 h-10 rounded-lg overflow-hidden bg-brand-100 flex items-center justify-center text-lg flex-shrink-0">
                             <img v-if="item.image_path" :src="asset('/storage/' + item.image_path)" :alt="item.name" class="w-full h-full object-cover" />
                             <span v-else>🍜</span>
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="flex justify-between items-baseline gap-2 text-sm mb-1">
                                 <span class="text-gray-700 font-medium truncate">{{ item.name }}</span>
-                                <span class="text-amber-700 font-semibold flex-shrink-0">{{ item.percentage.toFixed(1) }}%</span>
+                                <span class="text-brand-700 font-semibold flex-shrink-0">{{ item.percentage.toFixed(1) }}%</span>
                             </div>
                             <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
-                                <div class="h-full rounded-full bg-amber-500" :style="{ width: item.percentage + '%' }" />
+                                <div class="h-full rounded-full bg-brand-500" :style="{ width: item.percentage + '%' }" />
                             </div>
                         </div>
                     </div>
@@ -155,7 +155,7 @@ function medal(rank) {
 const statItems = [
     { icon: ShoppingCartIcon, label: 'Pesanan Hari Ini', value: props.stats.orders_today, color: 'bg-blue-500' },
     { icon: ClipboardDocumentCheckIcon, label: 'Pesanan Selesai', value: props.stats.completed_orders_today, color: 'bg-green-500' },
-    { icon: ClipboardDocumentListIcon, label: 'Total Menu Aktif', value: props.stats.active_menus, color: 'bg-amber-500' },
+    { icon: ClipboardDocumentListIcon, label: 'Total Menu Aktif', value: props.stats.active_menus, color: 'bg-brand-500' },
     { icon: TicketIcon, label: 'Voucher Aktif', value: props.stats.active_vouchers, color: 'bg-purple-500' },
 ]
 </script>

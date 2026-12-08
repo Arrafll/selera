@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\CriteriaController;
 use App\Http\Controllers\Admin\MenuScoreController;
 use App\Http\Controllers\Admin\RecommendationController;
@@ -10,76 +11,84 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\MenuReviewController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\RestaurantController;
+use App\Http\Controllers\SuperAdmin\RestaurantController as SuperAdminRestaurantController;
 use App\Http\Controllers\TableQrController;
 use App\Http\Controllers\VoucherController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    $company = [
-        'name' => 'Bakmi Jawa Mas Agus',
-        'tagline' => 'Masakan Tulus, Rasane Nyess Tenan',
-        'description' => 'Bakmi Jawa Mas Agus adalah rumah makan keluarga yang menyajikan bakmi tradisional dengan resep turun-temurun. Kami menggunakan bahan segar dan teknik memasak yang menjaga cita rasa otentik.',
-        'address' => 'Jl. Raya Jakarta-Bogor No.4, Sukamaju Baru, Kec. Tapos, Kota Depok, Jawa Barat 16416',
-        'phone' => '0813-1772-5228',
-        'opening_hours' => [
-            'Senin-Jumat' => '09:00 - 21:00',
-            'Sabtu-Minggu' => '09:00 - 22:00',
-        ],
-        'hero_image' => asset('images/hero.jpg'),
-    ];
-    return Inertia::render('Landing', [
-        'company' => (object) $company,
-    ]);
-})->name('home');
+Route::get('/', [RestaurantController::class, 'home'])->name('home');
 
-// ── QR Table Entry ────────────────────────────────────────────────────────────
-// Rate-limited to 30/min per IP to prevent token enumeration.
-// Token validated + session regenerated inside the controller.
-// Table ID is NEVER exposed in the URL – only stored server-side in session.
-Route::get('/order/{qr_token}', [TableQrController::class, 'enter'])
-    ->name('order.enter')
-    ->middleware(['throttle:qr-scan'])
-    ->where('qr_token', '[A-Za-z0-9]{32,64}'); // route-level pre-validation
+// ── Customer-facing routes ───────────────────────────────────────────────────
+// restaurant.open: a deactivated restaurant shows a notice instead.
+Route::middleware('restaurant.open')->group(function () {
+    // ── Public restaurant pages ──────────────────────────────────────────────────
+    // ResolveRestaurant sets the tenant from the slug.
+    Route::prefix('r/{restaurant:slug}')->name('restaurant.')->group(function () {
+        Route::get('/', [RestaurantController::class, 'show'])->name('show');
+    });
 
-// ── Cart routes ───────────────────────────────────────────────────────────────
-// table.session middleware: ensures a QR scan established a table context first.
-Route::middleware(['table.session', 'throttle:cart'])->group(function () {
-    Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
-    Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
-    Route::post('/cart/remove', [CartController::class, 'remove'])->name('cart.remove');
-    Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
+    // ── QR Table Entry ────────────────────────────────────────────────────────────
+    // Rate-limited to 30/min per IP to prevent token enumeration.
+    // Token validated + session regenerated inside the controller.
+    // Table ID is NEVER exposed in the URL – only stored server-side in session.
+    Route::get('/order/{qr_token}', [TableQrController::class, 'enter'])
+        ->name('order.enter')
+        ->middleware(['throttle:qr-scan'])
+        ->where('qr_token', '[A-Za-z0-9]{32,64}'); // route-level pre-validation
+
+    // ── Cart routes ───────────────────────────────────────────────────────────────
+    // table.session middleware: ensures a QR scan established a table context first.
+    Route::middleware(['table.session', 'throttle:cart'])->group(function () {
+        Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+        Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
+        Route::post('/cart/remove', [CartController::class, 'remove'])->name('cart.remove');
+        Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
+    });
+
+    // ── Order routes ──────────────────────────────────────────────────────────────
+    Route::post('/order', [OrderController::class, 'store'])
+        ->name('order.store')
+        ->middleware('table.session');
+
+    // Order pages show customer data: only the table session that placed the order
+    // may open them (order.owner), and URLs use the random public_id.
+    Route::middleware('order.owner')->group(function () {
+        Route::get('/order/{order:public_id}/success', [OrderController::class, 'success'])
+            ->name('order.success')
+            ->whereUuid('order');
+
+        // Post-order menu evaluation questionnaire
+        Route::get('/orders/{order:public_id}/review', [MenuReviewController::class, 'create'])
+            ->name('orders.review.show')
+            ->whereUuid('order');
+        Route::post('/orders/{order:public_id}/review', [MenuReviewController::class, 'store'])
+            ->name('orders.review.store')
+            ->whereUuid('order');
+    });
+
+    // Voucher apply (customer-facing)
+    Route::post('/voucher/apply', [VoucherController::class, 'apply'])
+        ->name('voucher.apply')
+        ->middleware('table.session');
 });
-
-// ── Order routes ──────────────────────────────────────────────────────────────
-Route::post('/order', [OrderController::class, 'store'])
-    ->name('order.store')
-    ->middleware('table.session');
-
-Route::get('/order/{id}/success', [OrderController::class, 'success'])
-    ->name('order.success')
-    ->where('id', '[0-9]+'); // only numeric IDs – prevents clash with qr_token route
-
-// Post-order menu evaluation questionnaire
-Route::get('/orders/{order}/review', [MenuReviewController::class, 'create'])
-    ->name('orders.review.show');
-Route::post('/orders/{order}/review', [MenuReviewController::class, 'store'])
-    ->name('orders.review.store');
-
-// Recommendation engine routes (customer-facing)
-Route::get('/recommendation', [RecommendationController::class, 'index'])
-    ->name('recommendation.index')
-    ->middleware('table.session');
-
-// Voucher apply (customer-facing)
-Route::post('/voucher/apply', [VoucherController::class, 'apply'])
-    ->name('voucher.apply')
-    ->middleware('table.session');
 
 // ── Admin auth routes ──────────────────────────────────────────────────────────
 Route::get('/admin', [AdminController::class, 'showLogin'])->name('admin.login');
 Route::post('/admin/login', [AdminController::class, 'login'])->name('admin.login.post')
     ->middleware('guest');
+
+// ── Super admin panel ─────────────────────────────────────────────────────────
+Route::middleware(['admin.auth', 'superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/', [SuperAdminRestaurantController::class, 'index'])->name('restaurants.index');
+    Route::get('/restaurants/create', [SuperAdminRestaurantController::class, 'create'])->name('restaurants.create');
+    Route::post('/restaurants', [SuperAdminRestaurantController::class, 'store'])->name('restaurants.store');
+    Route::get('/restaurants/{restaurant}/edit', [SuperAdminRestaurantController::class, 'edit'])->name('restaurants.edit');
+    Route::put('/restaurants/{restaurant}', [SuperAdminRestaurantController::class, 'update'])->name('restaurants.update');
+    Route::put('/restaurants/{restaurant}/branding', [SuperAdminRestaurantController::class, 'updateBranding'])->name('restaurants.branding');
+    Route::patch('/restaurants/{restaurant}/status', [SuperAdminRestaurantController::class, 'updateStatus'])->name('restaurants.status');
+});
 
 // ── Admin protected routes ────────────────────────────────────────────────────
 Route::middleware('admin.auth')->prefix('admin')->name('admin.')->group(function () {
@@ -90,6 +99,10 @@ Route::middleware('admin.auth')->prefix('admin')->name('admin.')->group(function
     Route::get('/orders', [AdminController::class, 'ordersIndex'])->name('orders.index');
     Route::put('/orders/{order}/status', [AdminController::class, 'ordersUpdateStatus'])->name('orders.update-status');
     Route::get('/orders/{order}/print', [AdminController::class, 'ordersPrint'])->name('orders.print');
+
+    // Own restaurant's branding
+    Route::get('/branding', [BrandingController::class, 'edit'])->name('branding.edit');
+    Route::put('/branding', [BrandingController::class, 'update'])->name('branding.update');
 
     // Master Category
     Route::get('/categories', [AdminController::class, 'categoriesIndex'])->name('categories.index');

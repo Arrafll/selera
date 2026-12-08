@@ -3,7 +3,7 @@
     <!-- Header bar -->
     <div class="flex items-center justify-between mb-6">
       <p class="text-sm text-gray-500">{{ categories.total }} kategori terdaftar</p>
-      <button @click="openCreate" class="bg-amber-700 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
+      <button @click="openCreate" class="bg-brand-700 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
         <span class="text-base leading-none">+</span> Tambah Kategori
       </button>
     </div>
@@ -69,7 +69,7 @@
             :class="[
               'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
               page === categories.current_page
-                ? 'bg-amber-700 text-white'
+                ? 'bg-brand-700 text-white'
                 : 'border border-gray-300 hover:bg-gray-50',
               page === '...' ? 'cursor-default border-none hover:bg-transparent' : ''
             ]"
@@ -103,7 +103,7 @@
               <input
                 v-model="form.name"
                 type="text"
-                class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+                class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                 placeholder="Contoh: Bakmi, Minuman, Snack"
                 required
               />
@@ -114,7 +114,7 @@
               <button type="button" @click="modal.open = false" class="flex-1 py-2 border border-gray-300 text-gray-600 rounded-xl text-sm hover:bg-gray-50 transition-colors">
                 Batal
               </button>
-              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-amber-700 hover:bg-amber-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
+              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-brand-700 hover:bg-brand-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
                 {{ submitting ? 'Menyimpan...' : (modal.isEdit ? 'Simpan Perubahan' : 'Tambah Kategori') }}
               </button>
             </div>
@@ -132,7 +132,7 @@
           <h3 class="text-lg font-semibold text-gray-800 mb-2">Hapus Kategori?</h3>
           <p class="text-sm text-gray-500 mb-6">
             Yakin ingin menghapus kategori <strong class="capitalize">{{ deleteTarget.name }}</strong>?
-            <span v-if="deleteTarget.menus_count > 0" class="block mt-1 text-amber-600">
+            <span v-if="deleteTarget.menus_count > 0" class="block mt-1 text-brand-600">
               Terdapat {{ deleteTarget.menus_count }} menu yang menggunakan kategori ini.
             </span>
           </p>

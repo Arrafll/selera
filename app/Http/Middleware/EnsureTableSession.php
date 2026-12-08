@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\CurrentRestaurant;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,7 +21,10 @@ class EnsureTableSession
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->session()->has('table.id')) {
+        // Null means no scan yet, or a table that no longer exists.
+        $restaurant = ResolveRestaurant::fromTableSession($request);
+
+        if (! $restaurant) {
             // Inertia / XHR requests get a JSON error so the SPA can handle it
             if ($request->wantsJson() || $request->hasHeader('X-Inertia')) {
                 return response()->json([
@@ -33,6 +37,8 @@ class EnsureTableSession
                 ->toResponse($request)
                 ->setStatusCode(403);
         }
+
+        app(CurrentRestaurant::class)->set($restaurant);
 
         return $next($request);
     }

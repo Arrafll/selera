@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('cart_items', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('restaurant_id')->index()->constrained()->cascadeOnDelete();
             // Links to the QR scan session (set by TableQrController)
             $table->string('session_id', 64)->index();
             $table->foreignId('menu_id')->constrained('menus')->cascadeOnDelete();

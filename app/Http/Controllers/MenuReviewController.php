@@ -43,7 +43,7 @@ class MenuReviewController extends Controller
         $table = $order->table_id ? RestaurantTable::find($order->table_id) : null;
 
         return Inertia::render('Order/Review', [
-            'order' => $order->only('id'),
+            'order' => $order->only('public_id'),
             'items' => $items,
             'criteria' => $criteria,
             'answers' => $answers,

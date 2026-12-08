@@ -2,10 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToRestaurant;
+use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids;
 use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
+    use BelongsToRestaurant, HasVersion4Uuids;
+
+    /** The primary key stays an auto-increment integer; only public_id is a UUID. */
+    public function uniqueIds(): array
+    {
+        return ['public_id'];
+    }
+
     protected $fillable = [
         'table_id',
         'table_session_id',

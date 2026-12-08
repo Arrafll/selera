@@ -11,7 +11,7 @@
           :class="[
             'px-3 py-1.5 rounded-full text-xs font-semibold transition-colors',
             activeFilter === s
-              ? 'bg-amber-700 text-white'
+              ? 'bg-brand-700 text-white'
               : 'bg-white border border-gray-300 text-gray-600 hover:bg-gray-50',
           ]"
         >
@@ -60,7 +60,7 @@
                 <button @click="openDetail(order)" class="py-2 px-3 border border-blue-300 text-blue-700 bg-blue-50 rounded-md text-sm font-medium hover:bg-blue-100 hover:border-blue-400 active:bg-blue-200 transition focus:outline-none focus:ring-2 focus:ring-blue-300">
                   Detail
                 </button>
-                <button @click="openStatus(order)" class="py-2 px-3 border border-amber-400 text-amber-700 bg-amber-50 rounded-md text-sm font-medium hover:bg-amber-100 hover:border-amber-500 active:bg-amber-200 transition focus:outline-none focus:ring-2 focus:ring-amber-300">
+                <button @click="openStatus(order)" class="py-2 px-3 border border-brand-400 text-brand-700 bg-brand-50 rounded-md text-sm font-medium hover:bg-brand-100 hover:border-brand-500 active:bg-brand-200 transition focus:outline-none focus:ring-2 focus:ring-brand-300">
                   Proses
                 </button>
               </td>
@@ -91,7 +91,7 @@
             :class="[
               'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
               page === orders.current_page
-                ? 'bg-amber-700 text-white'
+                ? 'bg-brand-700 text-white'
                 : 'border border-gray-300 hover:bg-gray-50',
               page === '...' ? 'cursor-default border-none hover:bg-transparent' : ''
             ]"
@@ -146,7 +146,7 @@
               <div class="space-y-2">
                 <div
                   v-for="item in detailOrder.items" :key="item.id"
-                  class="flex items-center justify-between bg-amber-50 rounded-xl px-4 py-2.5"
+                  class="flex items-center justify-between bg-brand-50 rounded-xl px-4 py-2.5"
                 >
                   <div>
                     <p class="font-medium text-gray-800 text-sm">{{ item.menu?.name ?? 'Menu dihapus' }}</p>
@@ -198,7 +198,7 @@
             <label class="block text-sm font-medium text-gray-700 mb-2">Status Pesanan</label>
             <select
               v-model="selectedStatus"
-              class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+              class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
             >
               <option v-for="s in statuses" :key="s" :value="s">
                 {{ statusLabel(s) }}
@@ -240,7 +240,7 @@
 
           <div class="flex gap-3">
             <button @click="statusTarget = null" class="flex-1 py-2 border border-gray-300 text-gray-600 rounded-xl text-sm hover:bg-gray-50 transition-colors">Batal</button>
-            <button @click="doUpdateStatus" :disabled="submitting || selectedStatus === statusTarget.status" class="flex-1 py-2 bg-amber-700 hover:bg-amber-600 disabled:opacity-50 text-white rounded-xl text-sm font-semibold transition-colors">
+            <button @click="doUpdateStatus" :disabled="submitting || selectedStatus === statusTarget.status" class="flex-1 py-2 bg-brand-700 hover:bg-brand-600 disabled:opacity-50 text-white rounded-xl text-sm font-semibold transition-colors">
               {{ submitting ? 'Menyimpan...' : 'Simpan' }}
             </button>
           </div>

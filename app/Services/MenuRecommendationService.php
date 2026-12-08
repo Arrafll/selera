@@ -24,6 +24,7 @@ class MenuRecommendationService
     public function getRatingSummaries(): Collection
     {
         return MenuReviewScore::query()
+            ->whereHas('review') // child table: tenant comes from the parent
             ->join('menu_reviews', 'menu_reviews.id', '=', 'menu_review_scores.menu_review_id')
             ->selectRaw('menu_reviews.menu_id as menu_id, menu_review_scores.assessment_criterion_id as criterion_id, ROUND(AVG(menu_review_scores.score), 1) as average, COUNT(*) as count')
             ->groupBy('menu_reviews.menu_id', 'menu_review_scores.assessment_criterion_id')
@@ -39,6 +40,7 @@ class MenuRecommendationService
     public function getOverallRatingSummaries(): Collection
     {
         return MenuReviewScore::query()
+            ->whereHas('review') // child table: tenant comes from the parent
             ->join('menu_reviews', 'menu_reviews.id', '=', 'menu_review_scores.menu_review_id')
             ->selectRaw('menu_reviews.menu_id as menu_id, ROUND(AVG(menu_review_scores.score), 1) as average, COUNT(*) as count')
             ->groupBy('menu_reviews.menu_id')
@@ -75,7 +77,8 @@ class MenuRecommendationService
      */
     public function getPopularityScores(): Collection
     {
-        $orderCounts = OrderItem::selectRaw('menu_id, COUNT(*) as order_count')
+        $orderCounts = OrderItem::whereHas('order') // child table: tenant comes from the parent
+            ->selectRaw('menu_id, COUNT(*) as order_count')
             ->groupBy('menu_id')
             ->pluck('order_count', 'menu_id');
 

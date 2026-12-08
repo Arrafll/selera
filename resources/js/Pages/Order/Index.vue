@@ -3,7 +3,7 @@
     <template #header-actions>
       <Link
         v-if="pendingReview"
-        :href="route('orders.review.show', pendingReview.order_id)"
+        :href="route('orders.review.show', pendingReview.public_id)"
         class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-sm font-semibold px-3 py-2 rounded-xl transition-colors flex-shrink-0"
       >
         <ClipboardDocumentCheckIcon class="w-4 h-4" /> Isi Penilaian Menu
@@ -40,7 +40,7 @@
     >
       <button
         @click="cartOpen = true"
-        class="w-full flex items-center justify-between bg-amber-800 text-white
+        class="w-full flex items-center justify-between bg-brand-800 text-white
                font-semibold px-5 py-3 rounded-2xl shadow-xl"
       >
         <span class="flex items-center gap-2">
@@ -70,7 +70,7 @@
         <div class="relative w-full max-w-md bg-white flex flex-col h-full shadow-2xl overflow-hidden">
 
           <!-- Header -->
-          <div class="flex items-center justify-between px-5 py-4 bg-amber-800 text-white flex-shrink-0">
+          <div class="flex items-center justify-between px-5 py-4 bg-brand-800 text-white flex-shrink-0">
             <h2 class="text-lg font-bold flex items-center gap-2">
               <ShoppingCartIcon class="w-5 h-5" /> Pesanan – {{ table.name }}
             </h2>
@@ -92,7 +92,7 @@
               class="flex items-center gap-3 bg-white rounded-xl p-3 border border-gray-100"
             >
               <!-- Thumbnail -->
-              <div class="w-14 h-14 rounded-lg overflow-hidden bg-amber-100 flex-shrink-0">
+              <div class="w-14 h-14 rounded-lg overflow-hidden bg-brand-100 flex-shrink-0">
                 <img
                   v-if="item.image_path"
                   :src="asset('/storage/' + item.image_path)"
@@ -113,7 +113,7 @@
                 <button
                   @click="updateCart(item.menu_id, item.quantity - 1)"
                   :disabled="updating"
-                  class="w-7 h-7 flex items-center justify-center bg-amber-700 hover:bg-amber-600
+                  class="w-7 h-7 flex items-center justify-center bg-brand-700 hover:bg-brand-600
                          text-white rounded-full font-bold text-lg disabled:opacity-50 transition-colors"
                 >
                   −
@@ -122,7 +122,7 @@
                 <button
                   @click="updateCart(item.menu_id, item.quantity + 1)"
                   :disabled="updating"
-                  class="w-7 h-7 flex items-center justify-center bg-amber-700 hover:bg-amber-600
+                  class="w-7 h-7 flex items-center justify-center bg-brand-700 hover:bg-brand-600
                          text-white rounded-full font-bold text-lg disabled:opacity-50 transition-colors"
                 >
                   +
@@ -132,7 +132,7 @@
           </div>
 
           <!-- Summary + Voucher + Checkout Form -->
-          <div v-if="cartItems.length" class="border-t border-amber-100 px-5 py-4 space-y-4 flex-shrink-0 bg-white">
+          <div v-if="cartItems.length" class="border-t border-brand-100 px-5 py-4 space-y-4 flex-shrink-0 bg-white">
 
             <!-- Voucher row -->
             <div class="flex gap-2">
@@ -142,13 +142,13 @@
                 placeholder="Kode voucher (opsional)"
                 maxlength="50"
                 class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none
-                       focus:ring-2 focus:ring-amber-400"
+                       focus:ring-2 focus:ring-brand-400"
                 @input="voucherCode = voucherCode.toUpperCase()"
               />
               <button
                 @click="applyVoucher"
                 :disabled="!voucherCode || applyingVoucher"
-                class="px-4 py-2 bg-amber-700 hover:bg-amber-600 text-white text-sm font-medium
+                class="px-4 py-2 bg-brand-700 hover:bg-brand-600 text-white text-sm font-medium
                        rounded-xl disabled:opacity-50 transition-colors"
               >
                 Pakai
@@ -185,7 +185,7 @@
                 maxlength="255"
                 autocomplete="name"
                 class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none
-                       focus:ring-2 focus:ring-amber-400"
+                       focus:ring-2 focus:ring-brand-400"
               />
               <p v-if="formErrors.customer_name" class="text-xs text-red-500">{{ formErrors.customer_name }}</p>
 
@@ -197,7 +197,7 @@
                 maxlength="20"
                 autocomplete="tel"
                 class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none
-                       focus:ring-2 focus:ring-amber-400"
+                       focus:ring-2 focus:ring-brand-400"
               />
               <p v-if="formErrors.customer_phone" class="text-xs text-red-500">{{ formErrors.customer_phone }}</p>
 
@@ -207,13 +207,13 @@
                 rows="2"
                 maxlength="500"
                 class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm resize-none
-                       focus:outline-none focus:ring-2 focus:ring-amber-400"
+                       focus:outline-none focus:ring-2 focus:ring-brand-400"
               />
 
               <button
                 type="submit"
                 :disabled="submitting"
-                class="w-full bg-amber-700 hover:bg-amber-600 text-white font-bold py-3 rounded-xl
+                class="w-full bg-brand-700 hover:bg-brand-600 text-white font-bold py-3 rounded-xl
                        transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 <span v-if="submitting">Memproses…</span>

@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Menu;
+use App\Models\Restaurant;
 use App\Models\RestaurantTable;
+use App\Support\CurrentRestaurant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -29,6 +32,7 @@ class TableQrTest extends TestCase
         parent::setUp();
         // Vite manifest is not available in the test environment
         $this->withoutVite();
+        app(CurrentRestaurant::class)->set(Restaurant::factory()->create());
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -36,6 +40,11 @@ class TableQrTest extends TestCase
     private function makeTable(array $attributes = []): RestaurantTable
     {
         return RestaurantTable::factory()->create($attributes);
+    }
+
+    private function makeMenu(): Menu
+    {
+        return Menu::create(['name' => 'Es Teh', 'price' => 5000, 'category' => 'minuman']);
     }
 
     // ── Entry point ───────────────────────────────────────────────────────────
@@ -139,24 +148,37 @@ class TableQrTest extends TestCase
 
     public function test_stale_cart_is_cleared_on_new_qr_scan(): void
     {
+        $this->get('/order/' . $this->makeTable()->qr_token);
+        $oldSessionId = session('table.session_id');
+        $this->post('/cart/add', ['menu_id' => $this->makeMenu()->id, 'quantity' => 2]);
+        $this->assertDatabaseHas('cart_items', ['session_id' => $oldSessionId]);
+
+        $this->get('/order/' . $this->makeTable()->qr_token);
+
+        $this->assertDatabaseMissing('cart_items', ['session_id' => $oldSessionId]);
+    }
+
+    public function test_rescanning_same_table_keeps_session_and_cart(): void
+    {
         $table = $this->makeTable();
+        $this->get('/order/' . $table->qr_token);
+        $sessionId = session('table.session_id');
+        $this->post('/cart/add', ['menu_id' => $this->makeMenu()->id, 'quantity' => 2]);
 
-        // Simulate a cart already in session
-        $this->withSession(['cart' => [['menu_id' => 1, 'quantity' => 2]]]);
-
+        // Same browser refreshing the page
         $this->get('/order/' . $table->qr_token);
 
-        $this->assertEmpty(session('cart', []));
+        $this->assertSame($sessionId, session('table.session_id'));
+        $this->assertDatabaseHas('cart_items', ['session_id' => $sessionId, 'quantity' => 2]);
     }
 
     // ── Middleware: EnsureTableSession ────────────────────────────────────────
 
-    public function test_cart_index_blocked_without_table_session(): void
+    public function test_cart_changes_blocked_without_table_session(): void
     {
-        $response = $this->get('/cart');
-
-        // Should return 403 (EnsureTableSession) not 200
-        $response->assertStatus(403);
+        $this->post('/cart/update', ['menu_id' => 1, 'quantity' => 1])->assertStatus(403);
+        $this->post('/cart/remove', ['menu_id' => 1])->assertStatus(403);
+        $this->post('/cart/clear')->assertStatus(403);
     }
 
     public function test_cart_add_blocked_without_table_session(): void
@@ -181,12 +203,16 @@ class TableQrTest extends TestCase
 
     public function test_cart_accessible_after_valid_qr_scan(): void
     {
-        $table = $this->makeTable();
-        $this->get('/order/' . $table->qr_token);
+        $this->get('/order/' . $this->makeTable()->qr_token);
+        $menu = $this->makeMenu();
 
-        // Now the table session exists – cart should respond (not 403)
-        $response = $this->get('/cart');
-        $response->assertStatus(200);
+        // Now the table session exists – cart should accept items (not 403)
+        $this->post('/cart/add', ['menu_id' => $menu->id, 'quantity' => 1])->assertRedirect();
+
+        $this->assertDatabaseHas('cart_items', [
+            'session_id' => session('table.session_id'),
+            'menu_id' => $menu->id,
+        ]);
     }
 
     // ── Multiple users on same table ──────────────────────────────────────────
@@ -201,6 +227,7 @@ class TableQrTest extends TestCase
         $userA->assertStatus(200);
 
         // Simulate user B scanning (new browser / test client)
+        $this->flushSession();
         $userB = $this->get('/order/' . $table->qr_token);
         $sessionB = session('table.session_id');
         $userB->assertStatus(200);

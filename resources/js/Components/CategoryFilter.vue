@@ -7,8 +7,8 @@
       :class="[
         'px-5 py-2 rounded-full font-semibold text-sm transition-all duration-200 capitalize',
         modelValue === cat
-          ? 'bg-amber-700 text-white shadow-md'
-          : 'bg-white text-amber-700 border border-amber-300 hover:bg-amber-100',
+          ? 'bg-brand-700 text-white shadow-md'
+          : 'bg-white text-brand-700 border border-brand-300 hover:bg-brand-100',
       ]"
     >
       {{ cat === 'all' ? 'Semua' : cat }}

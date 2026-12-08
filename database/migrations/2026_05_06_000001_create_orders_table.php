@@ -10,6 +10,9 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
+            // Used in customer-facing URLs instead of the sequential id.
+            $table->uuid('public_id')->unique();
+            $table->foreignId('restaurant_id')->index()->constrained()->cascadeOnDelete();
             $table->string('customer_name');
             $table->string('customer_phone');
             $table->text('notes')->nullable();

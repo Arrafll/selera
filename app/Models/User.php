@@ -21,6 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'restaurant_id',
     ];
 
     /**
@@ -32,6 +34,34 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
+    public const ROLE_SUPER_ADMIN = 'super_admin';
+    public const ROLE_OWNER = 'owner';
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $user) {
+            // The column default is "owner", so a missing role means owner too.
+            if (($user->role ?? self::ROLE_OWNER) === self::ROLE_OWNER && $user->restaurant_id === null) {
+                throw new \LogicException('An owner must belong to a restaurant.');
+            }
+        });
+    }
+
+    public function restaurant()
+    {
+        return $this->belongsTo(Restaurant::class);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUPER_ADMIN;
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->role === self::ROLE_OWNER && $this->restaurant_id !== null;
+    }
 
     /**
      * Get the attributes that should be cast.

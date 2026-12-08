@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\CartItem;
 use App\Models\Menu;
+use App\Support\CurrentRestaurant;
 
 class CartController extends Controller
 {
@@ -35,7 +37,10 @@ class CartController extends Controller
     public function add(Request $request)
     {
         $request->validate([
-            'menu_id'  => 'required|integer|exists:menus,id',
+            'menu_id'  => [
+                'required', 'integer',
+                Rule::exists('menus', 'id')->where('restaurant_id', app(CurrentRestaurant::class)->id()),
+            ],
             'quantity' => 'required|integer|min:1|max:99',
         ]);
 

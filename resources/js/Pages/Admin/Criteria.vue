@@ -6,17 +6,17 @@
         <p class="text-sm text-gray-500">{{ criteria.length }} kriteria terdaftar</p>
         <span
           class="text-xs font-semibold px-3 py-1 rounded-full"
-          :class="totalActiveWeight === 100 ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'"
+          :class="totalActiveWeight === 100 ? 'bg-green-100 text-green-700' : 'bg-brand-100 text-brand-700'"
         >
           Total bobot aktif: {{ totalActiveWeight }}%
         </span>
       </div>
-      <button @click="openCreate" class="bg-amber-700 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
+      <button @click="openCreate" class="bg-brand-700 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
         <span class="text-base leading-none">+</span> Tambah Kriteria
       </button>
     </div>
 
-    <p v-if="totalActiveWeight !== 100" class="mb-4 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+    <p v-if="totalActiveWeight !== 100" class="mb-4 text-sm text-brand-700 bg-brand-50 border border-brand-200 rounded-xl px-4 py-3">
       Total bobot kriteria aktif sebaiknya berjumlah 100% agar skor akhir mudah dibaca sebagai persentase. Saat ini totalnya {{ totalActiveWeight }}%.
     </p>
 
@@ -94,21 +94,21 @@
           <form @submit.prevent="submitForm" class="p-6 space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Nama Kriteria <span class="text-red-500">*</span></label>
-              <input v-model="form.name" type="text" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" placeholder="Contoh: Harga" required />
+              <input v-model="form.name" type="text" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="Contoh: Harga" required />
               <p v-if="errors.name" class="text-red-500 text-xs mt-1">{{ errors.name }}</p>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Arah Penilaian <span class="text-red-500">*</span></label>
-                <select v-model="form.direction" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" required>
+                <select v-model="form.direction" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" required>
                   <option value="benefit">Makin tinggi makin baik</option>
                   <option value="cost">Makin rendah makin baik</option>
                 </select>
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Bobot (%) <span class="text-red-500">*</span></label>
-                <input v-model.number="form.weight" type="number" min="1" max="100" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" required />
+                <input v-model.number="form.weight" type="number" min="1" max="100" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" required />
                 <p v-if="errors.weight" class="text-red-500 text-xs mt-1">{{ errors.weight }}</p>
               </div>
             </div>
@@ -120,11 +120,11 @@
               </label>
               <div class="space-y-2">
                 <div v-for="i in 5" :key="i" class="flex items-center gap-2">
-                  <span class="w-6 h-6 flex-shrink-0 flex items-center justify-center rounded-full bg-amber-100 text-amber-700 text-xs font-bold">{{ i }}</span>
+                  <span class="w-6 h-6 flex-shrink-0 flex items-center justify-center rounded-full bg-brand-100 text-brand-700 text-xs font-bold">{{ i }}</span>
                   <input
                     v-model="form.scale_labels[i - 1]"
                     type="text"
-                    class="flex-1 border border-gray-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+                    class="flex-1 border border-gray-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     :placeholder="`Label untuk nilai ${i}`"
                     required
                   />
@@ -135,11 +135,11 @@
 
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Urutan Tampil</label>
-              <input v-model.number="form.sort_order" type="number" min="0" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" />
+              <input v-model.number="form.sort_order" type="number" min="0" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
             </div>
 
             <div class="flex items-center gap-3">
-              <input v-model="form.is_active" id="c_active" type="checkbox" class="w-4 h-4 accent-amber-600" />
+              <input v-model="form.is_active" id="c_active" type="checkbox" class="w-4 h-4 accent-brand-600" />
               <label for="c_active" class="text-sm font-medium text-gray-700">Kriteria aktif dipakai dalam perhitungan</label>
             </div>
 
@@ -147,7 +147,7 @@
               <button type="button" @click="modal.open = false" class="flex-1 py-2 border border-gray-300 text-gray-600 rounded-xl text-sm hover:bg-gray-50 transition-colors">
                 Batal
               </button>
-              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-amber-700 hover:bg-amber-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
+              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-brand-700 hover:bg-brand-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
                 {{ submitting ? 'Menyimpan...' : (modal.isEdit ? 'Simpan Perubahan' : 'Tambah Kriteria') }}
               </button>
             </div>

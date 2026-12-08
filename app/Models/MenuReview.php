@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToRestaurant;
 use Illuminate\Database\Eloquent\Model;
 
 class MenuReview extends Model
 {
+    use BelongsToRestaurant;
+
     protected $fillable = [
         'order_id',
         'menu_id',

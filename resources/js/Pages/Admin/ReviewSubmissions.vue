@@ -24,7 +24,7 @@
               <td class="px-5 py-3 font-medium text-gray-800">{{ row.name }}</td>
               <td v-for="c in criteria" :key="c.id" class="px-4 py-3 text-gray-600">
                 <template v-if="row.scores[c.id]">
-                  <span class="font-semibold text-amber-700">{{ Number(row.scores[c.id].average).toFixed(1) }}</span>
+                  <span class="font-semibold text-brand-700">{{ Number(row.scores[c.id].average).toFixed(1) }}</span>
                   <span class="text-gray-400 text-xs"> ({{ row.scores[c.id].count }})</span>
                 </template>
                 <span v-else class="text-gray-300">—</span>
@@ -65,15 +65,15 @@
                 <td class="px-5 py-3 text-gray-400 text-center">{{ expanded.has(submission.id) ? '▲' : '▼' }}</td>
               </tr>
               <tr v-if="expanded.has(submission.id)">
-                <td :colspan="6" class="bg-amber-50/50 px-5 py-4">
+                <td :colspan="6" class="bg-brand-50/50 px-5 py-4">
                   <div v-if="submission.scores.length === 0" class="text-xs text-gray-400">Belum ada jawaban untuk kuesioner ini.</div>
                   <div v-else class="flex flex-wrap gap-2">
                     <span
                       v-for="score in submission.scores" :key="score.id"
-                      class="px-3 py-1.5 rounded-lg bg-white border border-amber-200 text-xs"
+                      class="px-3 py-1.5 rounded-lg bg-white border border-brand-200 text-xs"
                     >
                       <span class="font-medium text-gray-700">{{ score.criterion?.name ?? '—' }}:</span>
-                      <span class="text-amber-700 font-semibold">{{ score.score }}/5</span>
+                      <span class="text-brand-700 font-semibold">{{ score.score }}/5</span>
                     </span>
                   </div>
                 </td>
@@ -105,7 +105,7 @@
             :class="[
               'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
               page === submissions.current_page
-                ? 'bg-amber-700 text-white'
+                ? 'bg-brand-700 text-white'
                 : 'border border-gray-300 hover:bg-gray-50',
               page === '...' ? 'cursor-default border-none hover:bg-transparent' : ''
             ]"

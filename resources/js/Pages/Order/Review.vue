@@ -21,7 +21,7 @@
         <div v-else class="space-y-8">
           <div v-for="item in items" :key="item.menu_id" class="border border-gray-100 rounded-2xl p-5">
             <div class="flex items-center gap-3 mb-5">
-              <div class="w-12 h-12 rounded-xl overflow-hidden bg-amber-100 flex items-center justify-center text-xl flex-shrink-0">
+              <div class="w-12 h-12 rounded-xl overflow-hidden bg-brand-100 flex items-center justify-center text-xl flex-shrink-0">
                 <img v-if="item.image_path" :src="asset('/storage/' + item.image_path)" :alt="item.name" class="w-full h-full object-cover" />
                 <span v-else>🍜</span>
               </div>
@@ -43,14 +43,14 @@
           v-if="items.length && criteria.length"
           @click="submitAnswers"
           :disabled="submitting || !hasAnyAnswer"
-          class="w-full mt-8 bg-amber-700 hover:bg-amber-600 disabled:opacity-50 text-white font-bold py-3 rounded-xl transition-colors"
+          class="w-full mt-8 bg-brand-700 hover:bg-brand-600 disabled:opacity-50 text-white font-bold py-3 rounded-xl transition-colors"
         >
           {{ submitting ? 'Mengirim...' : (alreadyAnswered ? 'Perbarui Penilaian' : 'Kirim Penilaian') }}
         </button>
 
         <Link
           :href="table?.qr_token ? route('order.enter', { qr_token: table.qr_token }) : '/'"
-          class="w-full block text-center mt-4 text-sm text-gray-500 hover:text-amber-700 font-medium"
+          class="w-full block text-center mt-4 text-sm text-gray-500 hover:text-brand-700 font-medium"
         >
           ← Kembali ke Menu
         </Link>
@@ -121,7 +121,7 @@ function submitAnswers() {
   })
 
   submitting.value = true
-  router.post(route('orders.review.store', props.order.id), { answers: payload }, {
+  router.post(route('orders.review.store', props.order.public_id), { answers: payload }, {
     preserveScroll: true,
     onFinish: () => { submitting.value = false },
   })

@@ -17,6 +17,9 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            // super_admin: platform-wide, no restaurant. owner: bound to exactly one restaurant.
+            $table->string('role')->default('owner');
+            $table->foreignId('restaurant_id')->nullable()->index()->constrained()->cascadeOnDelete();
             $table->rememberToken();
             $table->timestamps();
         });

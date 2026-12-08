@@ -3,9 +3,10 @@
     <div class="max-w-2xl mx-auto">
       <!-- Header -->
       <div class="text-center mb-8 border-b-2 border-black pb-6">
-        <h1 class="text-3xl font-bold text-gray-900">Bakmi Jawa Mas Agus</h1>
-        <p class="text-sm text-gray-600 mt-1">Jl. Raya Jakarta-Bogor No.4, Sukamaju Baru, Kec. Tapos, Kota Depok, Jawa Barat 16416</p>
-        <p class="text-sm text-gray-600">Telp: 0813-1772-5228</p>
+        <img v-if="branding.logo_url" :src="branding.logo_url" :alt="store.name" class="h-20 mx-auto mb-3 object-contain" />
+        <h1 class="text-3xl font-bold text-gray-900">{{ store.name }}</h1>
+        <p v-if="store.address" class="text-sm text-gray-600 mt-1">{{ store.address }}</p>
+        <p v-if="store.phone" class="text-sm text-gray-600">Telp: {{ store.phone }}</p>
       </div>
 
       <!-- Order Info -->
@@ -89,7 +90,7 @@
       <div class="mt-8 text-center print:hidden">
         <button
           @click="handlePrint"
-          class="px-6 py-3 bg-amber-700 text-white rounded-lg font-semibold hover:bg-amber-600 transition-colors"
+          class="px-6 py-3 bg-brand-700 text-white rounded-lg font-semibold hover:bg-brand-600 transition-colors"
         >
           Cetak Struk
         </button>
@@ -99,11 +100,15 @@
 </template>
 
 <script setup>
+import { useBranding } from '@/composables/useBranding'
 import { useFormat } from '@/composables/useFormat'
 
 const props = defineProps({
   order: { type: Object, required: true },
+  store: { type: Object, required: true },
 })
+
+const branding = useBranding()
 
 const { formatPrice, formatDate } = useFormat()
 

@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use App\Support\CurrentRestaurant;
 use Inertia\Inertia;
 use App\Models\Order;
+use App\Models\User;
 use App\Models\Menu;
 use App\Models\Category;
 use App\Models\Voucher;
@@ -25,10 +28,15 @@ class AdminController extends Controller
         private VoucherService $voucherService,
     ) {}
 
+    private function restaurantId(): ?int
+    {
+        return app(CurrentRestaurant::class)->id();
+    }
+
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route($this->homeRoute(Auth::user()));
         }
 
         return Inertia::render('Admin/Login');
@@ -42,14 +50,41 @@ class AdminController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $user = Auth::user();
+
+            // An owner without a restaurant has no panel to go to.
+            if (! $user->isSuperAdmin() && ! $user->isOwner()) {
+                Auth::logout();
+
+                return back()->withErrors([
+                    'email' => 'Akun ini belum memiliki akses ke panel restoran.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.dashboard'));
+            return redirect()->to($this->afterLoginUrl($request, $user));
         }
 
         return back()->withErrors([
             'email' => 'Email atau password salah.',
         ])->onlyInput('email');
+    }
+
+    private function homeRoute(User $user): string
+    {
+        return $user->isSuperAdmin() ? 'superadmin.restaurants.index' : 'admin.dashboard';
+    }
+
+    /** The intended URL, but only if it lies inside the user's own panel. */
+    private function afterLoginUrl(Request $request, User $user): string
+    {
+        $panel = url($user->isSuperAdmin() ? 'superadmin' : 'admin');
+        $intended = (string) $request->session()->pull('url.intended');
+
+        return $intended === $panel || str_starts_with($intended, $panel . '/')
+            ? $intended
+            : route($this->homeRoute($user));
     }
 
     public function dashboard()
@@ -106,6 +141,7 @@ class AdminController extends Controller
 
         return Inertia::render('Admin/OrderPrint', [
             'order' => $order,
+            'store' => app(CurrentRestaurant::class)->get()->only('name', 'address', 'phone'),
         ]);
     }
 
@@ -125,7 +161,7 @@ class AdminController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:500',
             'price' => 'required|numeric|min:0',
-            'category' => 'required|string|max:100|exists:categories,name',
+            'category' => ['required', 'string', 'max:100', Rule::exists('categories', 'name')->where('restaurant_id', $this->restaurantId())],
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'is_available' => 'boolean',
         ]);
@@ -141,7 +177,7 @@ class AdminController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:500',
             'price' => 'required|numeric|min:0',
-            'category' => 'required|string|max:100|exists:categories,name',
+            'category' => ['required', 'string', 'max:100', Rule::exists('categories', 'name')->where('restaurant_id', $this->restaurantId())],
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'is_available' => 'boolean',
         ]);
@@ -170,7 +206,7 @@ class AdminController extends Controller
     public function categoriesStore(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:100|unique:categories,name',
+            'name' => ['required', 'string', 'max:100', Rule::unique('categories', 'name')->where('restaurant_id', $this->restaurantId())],
         ]);
 
         $this->categoryService->createCategory($data);
@@ -181,7 +217,7 @@ class AdminController extends Controller
     public function categoriesUpdate(Request $request, Category $category)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:100|unique:categories,name,' . $category->id,
+            'name' => ['required', 'string', 'max:100', Rule::unique('categories', 'name')->where('restaurant_id', $this->restaurantId())->ignore($category->id)],
         ]);
 
         $this->categoryService->updateCategory($category, $data);
@@ -208,7 +244,7 @@ class AdminController extends Controller
     public function vouchersStore(Request $request)
     {
         $data = $request->validate([
-            'code' => 'required|string|max:50|unique:vouchers,code',
+            'code' => ['required', 'string', 'max:50', Rule::unique('vouchers', 'code')->where('restaurant_id', $this->restaurantId())],
             'description' => 'nullable|string|max:255',
             'discount_type' => 'required|in:percentage,fixed',
             'discount_value' => 'required|numeric|min:0',

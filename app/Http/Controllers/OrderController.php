@@ -32,13 +32,13 @@ class OrderController extends Controller
 
         // Pass table context via session flash for the success page
         return redirect()
-            ->route('order.success', $order->id)
+            ->route('order.success', $order->public_id)
             ->with('table_context', $tableContext);
     }
 
-    public function success($id)
+    public function success(Order $order)
     {
-        $order = Order::with('items.menu')->findOrFail($id);
+        $order->load('items.menu');
 
         // Get table context from flash or session
         $tableContext = session('table_context') ?? session('table');

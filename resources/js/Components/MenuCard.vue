@@ -3,7 +3,7 @@
     class="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 group"
   >
     <!-- Image -->
-    <div class="relative overflow-hidden h-52 bg-amber-100">
+    <div class="relative overflow-hidden h-52 bg-brand-100">
       <img
         v-if="item.image_path"
         :src="asset('/storage/' + item.image_path)"
@@ -17,13 +17,13 @@
         🍜
       </div>
       <span
-        class="absolute top-3 left-3 bg-amber-700 text-white text-xs font-semibold px-3 py-1 rounded-full capitalize"
+        class="absolute top-3 left-3 bg-brand-700 text-white text-xs font-semibold px-3 py-1 rounded-full capitalize"
       >
         {{ item.category }}
       </span>
       <span
         v-if="percentage !== null"
-        class="absolute top-3 right-3 bg-amber-950/85 text-white text-xs font-bold px-3 py-1 rounded-full"
+        class="absolute top-3 right-3 bg-brand-950/85 text-white text-xs font-bold px-3 py-1 rounded-full"
       >
         {{ rank === 1 ? '🥇' : '⭐' }} {{ percentage.toFixed(1) }}%
       </span>
@@ -37,7 +37,7 @@
       </p>
 
       <div class="mt-4 flex items-center justify-between">
-        <span class="text-amber-700 font-bold text-xl">
+        <span class="text-brand-700 font-bold text-xl">
           {{ formatPrice(item.price) }}
         </span>
         <span
@@ -57,7 +57,7 @@
           <button
             v-if="item.is_available"
             @click="ordering = true"
-            class="w-full bg-amber-700 hover:bg-amber-600 text-white font-semibold py-2 rounded-xl transition-colors"
+            class="w-full bg-brand-700 hover:bg-brand-600 text-white font-semibold py-2 rounded-xl transition-colors"
           >
             <ShoppingCartIcon class="w-5 h-5 inline-block mr-2" /> Pesan
           </button>
@@ -72,19 +72,19 @@
 
         <!-- Expanded: quantity selector + add to cart -->
         <div v-else class="space-y-3">
-          <div class="flex items-center justify-between bg-amber-50 rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between bg-brand-50 rounded-xl px-3 py-2">
             <span class="text-sm font-medium text-gray-700">Jumlah:</span>
             <div class="flex items-center gap-3">
               <button
                 @click="decrease"
-                class="w-8 h-8 flex items-center justify-center bg-amber-700 hover:bg-amber-600 text-white rounded-full font-bold text-lg transition-colors"
+                class="w-8 h-8 flex items-center justify-center bg-brand-700 hover:bg-brand-600 text-white rounded-full font-bold text-lg transition-colors"
               >
                 −
               </button>
               <span class="w-6 text-center font-bold text-lg">{{ quantity }}</span>
               <button
                 @click="increase"
-                class="w-8 h-8 flex items-center justify-center bg-amber-700 hover:bg-amber-600 text-white rounded-full font-bold text-lg transition-colors"
+                class="w-8 h-8 flex items-center justify-center bg-brand-700 hover:bg-brand-600 text-white rounded-full font-bold text-lg transition-colors"
               >
                 +
               </button>
@@ -92,7 +92,7 @@
           </div>
 
           <div class="text-right text-sm text-gray-600">
-            Subtotal: <span class="font-bold text-amber-700">{{ formatPrice(item.price * quantity) }}</span>
+            Subtotal: <span class="font-bold text-brand-700">{{ formatPrice(item.price * quantity) }}</span>
           </div>
 
           <div class="flex gap-2">
@@ -105,7 +105,7 @@
             <button
               @click="addToCart"
               :disabled="adding"
-              class="flex-1 bg-amber-700 hover:bg-amber-600 disabled:opacity-60 text-white font-semibold py-2 rounded-xl transition-colors text-sm"
+              class="flex-1 bg-brand-700 hover:bg-brand-600 disabled:opacity-60 text-white font-semibold py-2 rounded-xl transition-colors text-sm"
             >
               {{ adding ? '...' : '+ Keranjang' }}
             </button>

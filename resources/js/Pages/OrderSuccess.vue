@@ -13,10 +13,10 @@
         </div>
 
         <!-- Order number -->
-        <div class="bg-amber-50 rounded-xl px-5 py-4 mb-6 flex items-center justify-between">
+        <div class="bg-brand-50 rounded-xl px-5 py-4 mb-6 flex items-center justify-between">
           <div>
             <p class="text-xs text-gray-500 uppercase tracking-wide">No. Pesanan</p>
-            <p class="font-bold text-amber-700 text-xl">#{{ String(order.id).padStart(5, '0') }}</p>
+            <p class="font-bold text-brand-700 text-xl">#{{ String(order.id).padStart(5, '0') }}</p>
           </div>
           <div class="text-right">
             <p class="text-xs text-gray-500 uppercase tracking-wide">Status</p>
@@ -50,7 +50,7 @@
         <!-- Total -->
         <div class="flex items-center justify-between border-t border-gray-100 pt-4 mb-8">
           <span class="font-bold text-gray-700 text-lg">Total</span>
-          <span class="text-2xl font-bold text-amber-700">{{ formatPrice(order.total_price) }}</span>
+          <span class="text-2xl font-bold text-brand-700">{{ formatPrice(order.total_price) }}</span>
         </div>
 
         <!-- Customer info -->
@@ -61,7 +61,7 @@
         <!-- CTA -->
         <Link
           :href="table?.qr_token ? route('order.enter', { qr_token: table.qr_token }) : '/'"
-          class="w-full block text-center bg-amber-700 hover:bg-amber-600 text-white font-bold py-3 rounded-xl transition-colors text-lg"
+          class="w-full block text-center bg-brand-700 hover:bg-brand-600 text-white font-bold py-3 rounded-xl transition-colors text-lg"
         >
           Pesan Lagi
         </Link>

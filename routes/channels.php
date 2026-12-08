@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Broadcast;
 
 /*
@@ -7,12 +8,13 @@ use Illuminate\Support\Facades\Broadcast;
 | Broadcast Channels
 |--------------------------------------------------------------------------
 |
-| Here you may register all of the event broadcasting channels that your
-| application supports. The given channel authorization callbacks are
-| used to check if an authenticated user can listen to the channel.
+| All channels here are private: order events carry customer data.
 |
 */
 
-Broadcast::channel('admin-notifications', function ($user) {
-    return true; // Allow all authenticated users to receive admin notifications
-});
+// New-order notifications: only the owner of that restaurant may listen.
+Broadcast::channel(
+    'restaurant.{restaurantId}.orders',
+    fn (User $user, string $restaurantId) => $user->isOwner() && $user->restaurant_id === (int) $restaurantId,
+    ['guards' => ['web']]
+);

@@ -1,12 +1,9 @@
 <template>
-    <Head>
-        <link rel="icon" type="image/x-icon" :href="asset('/images/logo.ico')" />
-        <title>{{ title }} | Bakmi Jawa Mas Agus</title>
-    </Head>
+    <Head :title="title" />
 </template>
 
 <script setup>
-import { asset } from '@/utils/asset'
+import { Head } from '@inertiajs/vue3'
 
 defineProps({
     title: {

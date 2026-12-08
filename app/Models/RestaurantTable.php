@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToRestaurant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,7 +10,7 @@ use Illuminate\Support\Str;
 
 class RestaurantTable extends Model
 {
-    use HasFactory;
+    use HasFactory, BelongsToRestaurant;
     protected $fillable = [
         'name',
         'qr_token',
@@ -42,7 +43,7 @@ class RestaurantTable extends Model
      */
     public function getQrCodeUrlAttribute(): string
     {
-        return asset('storage/qrcodes/' . $this->qr_token . '.svg');
+        return asset('storage/' . $this->qrCodeRelativePath());
     }
 
     /**
@@ -50,7 +51,13 @@ class RestaurantTable extends Model
      */
     public function getQrCodePathAttribute(): string
     {
-        return storage_path('app/public/qrcodes/' . $this->qr_token . '.svg');
+        return storage_path('app/public/' . $this->qrCodeRelativePath());
+    }
+
+    /** Path below the public disk: one folder per restaurant. */
+    public function qrCodeRelativePath(): string
+    {
+        return "restaurants/{$this->restaurant_id}/qrcodes/{$this->qr_token}.svg";
     }
 
     public function qrCodeExists(): bool

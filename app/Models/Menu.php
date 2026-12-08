@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToRestaurant;
 use Illuminate\Database\Eloquent\Model;
 
 class Menu extends Model
 {
+    use BelongsToRestaurant;
+
     protected $fillable = [
         'name',
         'description',
@@ -18,11 +21,6 @@ class Menu extends Model
     public function categoryModel()
     {
         return $this->belongsTo(Category::class, 'category_id');
-    }
-
-    public function sawScores()
-    {
-        return $this->hasMany(SawMenuScore::class);
     }
 
     public function reviews()

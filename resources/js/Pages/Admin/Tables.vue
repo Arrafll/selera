@@ -3,7 +3,7 @@
     <!-- Header bar -->
     <div class="flex items-center justify-between mb-6">
       <p class="text-sm text-gray-500">{{ tables.total }} item meja</p>
-      <button @click="openCreate" class="bg-amber-700 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
+      <button @click="openCreate" class="bg-brand-700 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
         + Tambah Meja
       </button>
     </div>
@@ -53,7 +53,7 @@
                   v-model="editForm.name"
                   type="text"
                   maxlength="100"
-                  class="border border-amber-300 rounded-lg px-2 py-1 text-sm w-36 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  class="border border-brand-300 rounded-lg px-2 py-1 text-sm w-36 focus:outline-none focus:ring-2 focus:ring-brand-400"
                   @keyup.enter="saveEdit(table)"
                   @keyup.escape="editingId = null"
                 />
@@ -86,7 +86,7 @@
                   <a
                     v-if="table.qr_code_url"
                     :href="route('admin.tables.download-qr', table.id)"
-                    class="text-xs text-amber-700 hover:underline font-medium"
+                    class="text-xs text-brand-700 hover:underline font-medium"
                     target="_blank"
                     rel="noopener"
                   >
@@ -104,7 +104,7 @@
                   <button
                     v-if="editingId === table.id"
                     @click="saveEdit(table)"
-                    class="text-xs px-3 py-1 bg-amber-700 text-white rounded-lg hover:bg-amber-600 transition-colors"
+                    class="text-xs px-3 py-1 bg-brand-700 text-white rounded-lg hover:bg-brand-600 transition-colors"
                   >
                     Simpan
                   </button>
@@ -159,7 +159,7 @@
             :class="[
               'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
               page === tables.current_page
-                ? 'bg-amber-700 text-white'
+                ? 'bg-brand-700 text-white'
                 : 'border border-gray-300 hover:bg-gray-50',
               page === '...' ? 'cursor-default border-none hover:bg-transparent' : ''
             ]"
@@ -190,7 +190,7 @@
           <form @submit.prevent="submitForm" class="p-6 space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Nama Meja <span class="text-red-500">*</span></label>
-              <input v-model="form.name" type="text" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" placeholder="Contoh: Meja 1" required maxlength="100" />
+              <input v-model="form.name" type="text" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="Contoh: Meja 1" required maxlength="100" />
               <p v-if="errors.name" class="text-red-500 text-xs mt-1">{{ errors.name }}</p>
             </div>
 
@@ -198,7 +198,7 @@
               <button type="button" @click="modal.open = false" class="flex-1 py-2 border border-gray-300 text-gray-600 rounded-xl text-sm hover:bg-gray-50 transition-colors">
                 Batal
               </button>
-              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-amber-700 hover:bg-amber-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
+              <button type="submit" :disabled="submitting" class="flex-1 py-2 bg-brand-700 hover:bg-brand-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition-colors">
                 {{ submitting ? 'Menyimpan...' : 'Tambah' }}
               </button>
             </div>
@@ -222,7 +222,7 @@
             </button>
             <button
               @click="confirm.onConfirm(); confirm.show = false"
-              :class="confirm.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-amber-700 hover:bg-amber-600'"
+              :class="confirm.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-brand-700 hover:bg-brand-600'"
               class="px-4 py-2 text-sm text-white rounded-xl transition-colors"
             >
               {{ confirm.confirmLabel }}

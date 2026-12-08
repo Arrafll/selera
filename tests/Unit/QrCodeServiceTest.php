@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use App\Models\Restaurant;
 use App\Models\RestaurantTable;
+use App\Support\CurrentRestaurant;
 use App\Services\QrCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -21,6 +23,12 @@ use Tests\TestCase;
 class QrCodeServiceTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        app(CurrentRestaurant::class)->set(Restaurant::factory()->create());
+    }
 
     private function makeTable(array $attr = []): RestaurantTable
     {
@@ -69,14 +77,14 @@ class QrCodeServiceTest extends TestCase
     {
         $table = $this->makeTable();
 
-        $this->assertStringContainsString('storage/qrcodes/' . $table->qr_token . '.svg', $table->qr_code_url);
+        $this->assertStringContainsString("storage/restaurants/{$table->restaurant_id}/qrcodes/{$table->qr_token}.svg", $table->qr_code_url);
     }
 
     public function test_qr_code_path_accessor_points_to_local_filesystem(): void
     {
         $table = $this->makeTable();
 
-        $expected = storage_path('app/public/qrcodes/' . $table->qr_token . '.svg');
+        $expected = storage_path("app/public/restaurants/{$table->restaurant_id}/qrcodes/{$table->qr_token}.svg");
         $this->assertEquals($expected, $table->qr_code_path);
     }
 

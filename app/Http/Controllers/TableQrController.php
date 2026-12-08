@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\RestaurantTable;
+use App\Models\Scopes\RestaurantScope;
 use App\Services\MenuRecommendationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -40,6 +41,8 @@ class TableQrController extends Controller
         // If the session already belongs to this exact table, just re-render
         // without touching the session or cart – handles browser refresh.
         if ($request->session()->get('table.id') === $table->id) {
+            $request->session()->put('table.restaurant_id', $table->restaurant_id);
+
             return Inertia::render('Order/Index', [
                 'table' => [
                     'name'      => $table->name,
@@ -65,13 +68,17 @@ class TableQrController extends Controller
 
         $request->session()->put('table', [
             'id'         => $table->id,
+            'restaurant_id' => $table->restaurant_id,
             'name'       => $table->name,
             'session_id' => $tableSessionId,
         ]);
 
         // Delete the old cart now that the new session is established.
         if ($oldSessionId) {
-            CartItem::where('session_id', $oldSessionId)->delete();
+            // The old cart may belong to another restaurant.
+            CartItem::withoutGlobalScope(RestaurantScope::class)
+                ->where('session_id', $oldSessionId)
+                ->delete();
         }
 
         return Inertia::render('Order/Index', [
@@ -111,6 +118,6 @@ class TableQrController extends Controller
                 return $purchasedMenuIds->diff($reviewedMenuIds)->isNotEmpty();
             });
 
-        return $order ? ['order_id' => $order->id] : null;
+        return $order ? ['public_id' => $order->public_id] : null;
     }
 }

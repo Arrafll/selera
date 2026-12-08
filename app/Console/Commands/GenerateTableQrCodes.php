@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\RestaurantTable;
+use App\Models\Scopes\RestaurantScope;
 use App\Services\QrCodeService;
 use Illuminate\Console\Command;
 
@@ -23,7 +24,8 @@ class GenerateTableQrCodes extends Command
     {
         $force  = (bool) $this->option('force');
         $ids    = $this->option('tables');
-        $query  = RestaurantTable::where('is_active', true);
+        // Maintenance command: intentionally spans every restaurant.
+        $query  = RestaurantTable::withoutGlobalScope(RestaurantScope::class)->where('is_active', true);
 
         if ($ids) {
             $query->whereIn('id', array_map('intval', explode(',', $ids)));
@@ -65,7 +67,7 @@ class GenerateTableQrCodes extends Command
             ]
         );
 
-        $this->info('Done. QR files stored in storage/app/public/qrcodes/');
+        $this->info('Done. QR files stored in storage/app/public/restaurants/{id}/qrcodes/');
         $this->line('Run <comment>php artisan storage:link</comment> if not already linked.');
 
         return self::SUCCESS;

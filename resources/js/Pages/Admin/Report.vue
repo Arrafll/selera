@@ -8,7 +8,7 @@
             </div>
             <button
                 @click="openModal"
-                class="bg-amber-700 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2"
+                class="bg-brand-700 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2"
             >
                 <ArrowDownTrayIcon class="w-4 h-4" />
                 Export Excel
@@ -17,8 +17,8 @@
 
         <!-- Info card -->
         <div class="bg-white rounded-2xl shadow-sm p-6 text-center text-gray-400">
-            <DocumentChartBarIcon class="w-12 h-12 mx-auto mb-3 text-amber-200" />
-            <p class="text-sm">Klik tombol <span class="font-semibold text-amber-700">Export Excel</span> untuk mengunduh laporan pesanan selesai.</p>
+            <DocumentChartBarIcon class="w-12 h-12 mx-auto mb-3 text-brand-200" />
+            <p class="text-sm">Klik tombol <span class="font-semibold text-brand-700">Export Excel</span> untuk mengunduh laporan pesanan selesai.</p>
             <p class="text-xs mt-1">Anda dapat memfilter berdasarkan rentang tanggal sesuai kebutuhan.</p>
         </div>
 
@@ -52,7 +52,7 @@
                             <!-- Modal header -->
                             <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                                 <div class="flex items-center gap-2">
-                                    <ArrowDownTrayIcon class="w-5 h-5 text-amber-700" />
+                                    <ArrowDownTrayIcon class="w-5 h-5 text-brand-700" />
                                     <h3 class="font-semibold text-gray-800">Export Data Pesanan</h3>
                                 </div>
                                 <button @click="closeModal" class="p-1 rounded-lg hover:bg-gray-100 transition-colors">
@@ -74,7 +74,7 @@
                                             v-model="form.start_date"
                                             type="date"
                                             :max="form.end_date || undefined"
-                                            class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                                            class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
                                         />
                                         <p v-if="errors.start_date" class="text-red-500 text-xs mt-1">{{ errors.start_date }}</p>
                                     </div>
@@ -84,7 +84,7 @@
                                             v-model="form.end_date"
                                             type="date"
                                             :min="form.start_date || undefined"
-                                            class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                                            class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
                                         />
                                         <p v-if="errors.end_date" class="text-red-500 text-xs mt-1">{{ errors.end_date }}</p>
                                     </div>
@@ -106,7 +106,7 @@
                                 <button
                                     @click="doExport"
                                     :disabled="loading || !form.start_date || !form.end_date"
-                                    class="px-5 py-2 text-sm font-semibold bg-amber-700 hover:bg-amber-600 disabled:bg-amber-300 disabled:cursor-not-allowed text-white rounded-xl transition-colors flex items-center gap-2"
+                                    class="px-5 py-2 text-sm font-semibold bg-brand-700 hover:bg-brand-600 disabled:bg-brand-300 disabled:cursor-not-allowed text-white rounded-xl transition-colors flex items-center gap-2"
                                 >
                                     <svg v-if="loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
@@ -125,6 +125,7 @@
 </template>
 
 <script setup>
+import { useBranding } from '@/composables/useBranding'
 import { ref, reactive } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { ArrowDownTrayIcon, DocumentChartBarIcon, XMarkIcon } from '@heroicons/vue/24/outline'
@@ -132,6 +133,7 @@ import axios from 'axios'
 import * as XLSX from 'xlsx'
 import { route } from 'ziggy-js'
 
+const branding = useBranding()
 const showModal = ref(false)
 const loading = ref(false)
 
@@ -207,7 +209,7 @@ function buildAndDownloadExcel({ orders, total_revenue, total_orders, start_date
 
     // ── Title rows ─────────────────────────────────────────────────
     const titleRows = [
-        ['LAPORAN PENJUALAN - BAKMI JAWA MAS AGUS'],
+        [`LAPORAN PENJUALAN - ${(branding.value.name ?? 'Selera').toUpperCase()}`],
         [`Periode: ${start_date} s/d ${end_date}`],
         [`Total Pesanan Selesai: ${total_orders}`],
         [`Total Pendapatan: ${formatRupiah(total_revenue)}`],

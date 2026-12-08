@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Menu;
 use App\Models\Category;
+use App\Support\CurrentRestaurant;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -17,7 +18,10 @@ class MenuService
     public function createMenu(array $validatedData): Menu
     {
         if (isset($validatedData['image']) && $validatedData['image'] instanceof UploadedFile) {
-            $validatedData['image_path'] = $validatedData['image']->store('menus', 'public');
+            $validatedData['image_path'] = $validatedData['image']->store(
+                $this->imageFolder(app(CurrentRestaurant::class)->id()),
+                'public'
+            );
             unset($validatedData['image']);
         }
 
@@ -38,7 +42,7 @@ class MenuService
             if ($menu->image_path) {
                 Storage::disk('public')->delete($menu->image_path);
             }
-            $validatedData['image_path'] = $validatedData['image']->store('menus', 'public');
+            $validatedData['image_path'] = $validatedData['image']->store($this->imageFolder($menu->restaurant_id), 'public');
             unset($validatedData['image']);
         } elseif (isset($validatedData['image']) && $validatedData['image'] === null) {
             if ($menu->image_path) {
@@ -62,6 +66,11 @@ class MenuService
         }
 
         return $menu->delete();
+    }
+
+    private function imageFolder(int $restaurantId): string
+    {
+        return "restaurants/{$restaurantId}/menus";
     }
 
     public function getAllCategories()

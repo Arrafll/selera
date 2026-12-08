@@ -3,14 +3,14 @@
 namespace App\Events;
 
 use App\Models\Order;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class NewOrderCreated implements ShouldBroadcastNow
+class NewOrderCreated implements ShouldBroadcastNow, ShouldDispatchAfterCommit
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -32,7 +32,7 @@ class NewOrderCreated implements ShouldBroadcastNow
     public function broadcastOn(): array
     {
         return [
-            new Channel('admin-notifications'),
+            new PrivateChannel("restaurant.{$this->order->restaurant_id}.orders"),
         ];
     }
 
@@ -55,7 +55,6 @@ class NewOrderCreated implements ShouldBroadcastNow
             'order' => [
                 'id' => $this->order->id,
                 'customer_name' => $this->order->customer_name,
-                'customer_phone' => $this->order->customer_phone,
                 'total_price' => $this->order->total_price,
                 'status' => $this->order->status,
                 'table' => $this->order->table ? $this->order->table->name : null,

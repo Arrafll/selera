@@ -1,14 +1,16 @@
 <template>
-  <footer class="text-center py-6 text-amber-700 text-sm border-t border-amber-200">
-    © {{ year }} {{ brand }} — {{ tagline }}
+  <footer class="text-center py-6 text-brand-700 text-sm border-t border-brand-200">
+    © {{ year }} {{ brand || branding.name || 'Selera' }} — {{ tagline }}
   </footer>
 </template>
 
 <script setup>
+import { useBranding } from '@/composables/useBranding'
+
 defineProps({
   brand: {
     type: String,
-    default: 'Bakmi',
+    default: '',
   },
   tagline: {
     type: String,
@@ -17,4 +19,5 @@ defineProps({
 })
 
 const year = new Date().getFullYear()
+const branding = useBranding()
 </script>

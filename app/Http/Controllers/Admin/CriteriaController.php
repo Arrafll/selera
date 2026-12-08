@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AssessmentCriterion;
 use App\Services\MenuRecommendationService;
+use App\Support\CurrentRestaurant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class CriteriaController extends Controller
@@ -53,7 +55,12 @@ class CriteriaController extends Controller
     private function validateData(Request $request, ?int $ignoreId = null): array
     {
         return $request->validate([
-            'name' => ['required', 'string', 'max:100', 'unique:assessment_criteria,name' . ($ignoreId ? ",{$ignoreId}" : '')],
+            'name' => [
+                'required', 'string', 'max:100',
+                Rule::unique('assessment_criteria', 'name')
+                    ->where('restaurant_id', app(CurrentRestaurant::class)->id())
+                    ->ignore($ignoreId),
+            ],
             'direction' => ['required', 'in:benefit,cost'],
             'weight' => ['required', 'integer', 'min:1', 'max:100'],
             'scale_labels' => ['required', 'array', 'size:5'],

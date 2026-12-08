@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToRestaurant;
 use Illuminate\Database\Eloquent\Model;
 
 class Voucher extends Model
 {
+    use BelongsToRestaurant;
+
     protected $fillable = [
         'code',
         'description',

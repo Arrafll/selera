@@ -8,7 +8,9 @@ use App\Models\MenuReview;
 use App\Models\MenuReviewScore;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Restaurant;
 use App\Models\RestaurantTable;
+use App\Support\CurrentRestaurant;
 use Illuminate\Database\Seeder;
 
 /**
@@ -41,6 +43,13 @@ class OrderReviewHistorySeeder extends Seeder
     ];
 
     public function run(): void
+    {
+        $bakmi = Restaurant::where('slug', RestaurantSeeder::BAKMI_SLUG)->firstOrFail();
+
+        app(CurrentRestaurant::class)->run($bakmi, fn () => $this->seedHistory());
+    }
+
+    private function seedHistory(): void
     {
         $criteriaIds = AssessmentCriterion::pluck('id', 'slug');
         $tableIds = RestaurantTable::pluck('id')->all();
