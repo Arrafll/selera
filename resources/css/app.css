@@ -25,4 +25,15 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Warna statis platform Selera.
+       Tombol utama platform: bg-selera-600 hover:bg-selera-700 text-white */
+    --color-selera-50: #FEF1F0;
+    --color-selera-100: #FDDCDA;
+    --color-selera-200: #FBB8B5;
+    --color-selera-300: #F8918D;
+    --color-selera-500: #F5514F;
+    --color-selera-600: #D63A38;
+    --color-selera-700: #B02E2C;
+    --color-surface: #F5F4F2;
 }

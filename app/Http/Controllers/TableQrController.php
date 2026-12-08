@@ -58,8 +58,20 @@ class TableQrController extends Controller
         }
 
         // ── New scan (different table or no session) ──────────────────────────
-        // Capture OLD session_id BEFORE regenerating so we can clean up its cart.
+        // Capture the OLD table session before regenerating, to clean up its cart.
         $oldSessionId = $request->session()->get('table.session_id');
+        $oldRestaurantId = $request->session()->get('table.restaurant_id');
+
+        if ($oldSessionId) {
+            // RestaurantScope is dropped EXPLICITLY: the old cart may belong to
+            // another restaurant than the one now active (a QR code of a
+            // different restaurant was scanned), and the scope would hide those
+            // rows. The query is pinned to the old session and its restaurant.
+            CartItem::withoutGlobalScope(RestaurantScope::class)
+                ->where('session_id', $oldSessionId)
+                ->when($oldRestaurantId, fn ($query) => $query->where('restaurant_id', $oldRestaurantId))
+                ->delete();
+        }
 
         // Regenerate the session ID to prevent session fixation.
         $request->session()->regenerate();
@@ -67,19 +79,11 @@ class TableQrController extends Controller
         $tableSessionId = (string) Str::uuid();
 
         $request->session()->put('table', [
-            'id'         => $table->id,
+            'id'            => $table->id,
             'restaurant_id' => $table->restaurant_id,
-            'name'       => $table->name,
-            'session_id' => $tableSessionId,
+            'name'          => $table->name,
+            'session_id'    => $tableSessionId,
         ]);
-
-        // Delete the old cart now that the new session is established.
-        if ($oldSessionId) {
-            // The old cart may belong to another restaurant.
-            CartItem::withoutGlobalScope(RestaurantScope::class)
-                ->where('session_id', $oldSessionId)
-                ->delete();
-        }
 
         return Inertia::render('Order/Index', [
             'table' => [

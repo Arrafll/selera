@@ -158,6 +158,9 @@
             <p v-if="voucherMessage" class="text-sm" :class="discountAmount > 0 ? 'text-green-600' : 'text-red-500'">
               {{ voucherMessage }}
             </p>
+            <!-- From checkout: the voucher stopped applying, or a menu is no longer available. -->
+            <p v-if="formErrors.voucher_code" class="text-sm text-red-500">{{ formErrors.voucher_code }}</p>
+            <p v-if="formErrors.cart" class="text-sm text-red-500">{{ formErrors.cart }}</p>
 
             <!-- Totals -->
             <div class="space-y-1 text-sm">

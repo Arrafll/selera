@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Restaurant;
 use App\Rules\ReadableWithWhiteText;
 use App\Support\Branding;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -49,14 +50,39 @@ class BrandingService
         foreach (self::FILES as $field => $column) {
             if (isset($validated[$field])) {
                 $replaced[] = $restaurant->{$column};
-                $data[$column] = 'storage/' . $validated[$field]->store("restaurants/{$restaurant->id}/branding", 'public');
+                $data[$column] = $this->store($restaurant, $validated[$field]);
             }
         }
 
         $restaurant->update($data);
+        $this->deleteUploads($replaced);
+    }
 
-        // Only remove uploads, never the files shipped in public/.
-        foreach ($replaced as $path) {
+    /** Validation rule for a logo upload, also used by the super admin info form. */
+    public function logoRules(): array
+    {
+        return $this->rules()['logo'];
+    }
+
+    /** Replaces only the logo; the old upload is removed. */
+    public function replaceLogo(Restaurant $restaurant, UploadedFile $logo): void
+    {
+        $old = $restaurant->logo_path;
+
+        $restaurant->update(['logo_path' => $this->store($restaurant, $logo)]);
+        $this->deleteUploads([$old]);
+    }
+
+    /** Path relative to public/. */
+    private function store(Restaurant $restaurant, UploadedFile $file): string
+    {
+        return 'storage/' . $file->store("restaurants/{$restaurant->id}/branding", 'public');
+    }
+
+    /** Only remove uploads, never the files shipped in public/. */
+    private function deleteUploads(array $paths): void
+    {
+        foreach ($paths as $path) {
             if (Str::startsWith((string) $path, 'storage/')) {
                 Storage::disk('public')->delete(Str::after($path, 'storage/'));
             }

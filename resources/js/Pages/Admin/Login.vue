@@ -1,23 +1,20 @@
 <template>
-    <head>
-        <title>Login</title>
-    </head>
-    <div class="min-h-screen bg-brand-50 flex items-center justify-center px-4">
+    <Head title="Masuk" />
+    <div class="min-h-screen bg-surface flex items-center justify-center px-4">
         <div class="w-full max-w-md">
 
             <div class="text-center mb-8">
-                
-                <h1 class="text-3xl font-bold text-brand-800 mt-4">
+                <Link :href="route('home')" class="inline-block text-3xl font-bold tracking-tight text-selera-600 hover:text-selera-700">
                     Selera
-                </h1>
+                </Link>
 
-                <p class="text-brand-600 mt-1 text-sm">
+                <p class="text-gray-500 mt-1 text-sm">
                     Masuk untuk mengelola restoran Anda
                 </p>
             </div>
 
             <!-- Card -->
-            <div class="bg-white rounded-2xl shadow-lg p-8">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-8">
                 <form @submit.prevent="submit" novalidate>
 
                     <!-- Email -->
@@ -30,7 +27,7 @@
                                 'w-full px-4 py-2.5 rounded-lg border text-sm outline-none transition',
                                 errors.email
                                     ? 'border-red-400 focus:ring-2 focus:ring-red-200'
-                                    : 'border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100',
+                                    : 'border-gray-300 focus:border-selera-500 focus:ring-2 focus:ring-selera-200',
                             ]" />
                         <p v-if="errors.email" class="mt-1 text-xs text-red-500">{{ errors.email }}</p>
                     </div>
@@ -46,7 +43,7 @@
                                     'w-full px-4 py-2.5 rounded-lg border text-sm outline-none transition pr-10',
                                     errors.password
                                         ? 'border-red-400 focus:ring-2 focus:ring-red-200'
-                                        : 'border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100',
+                                        : 'border-gray-300 focus:border-selera-500 focus:ring-2 focus:ring-selera-200',
                                 ]" />
                             <button type="button" @click="showPassword = !showPassword"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs">
@@ -59,7 +56,7 @@
                     <!-- Remember me -->
                     <div class="mb-6 flex items-center gap-2">
                         <input id="remember" v-model="form.remember" type="checkbox"
-                            class="w-4 h-4 accent-brand-600 cursor-pointer" />
+                            class="w-4 h-4 accent-selera-600 cursor-pointer" />
                         <label for="remember" class="text-sm text-gray-600 cursor-pointer">
                             Ingat saya
                         </label>
@@ -67,7 +64,7 @@
 
                     <!-- Submit -->
                     <button type="submit" :disabled="form.processing"
-                        class="w-full bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg transition-colors duration-200">
+                        class="w-full bg-selera-600 hover:bg-selera-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-selera-200">
                         {{ form.processing ? 'Memproses...' : 'Masuk' }}
                     </button>
 
@@ -83,7 +80,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useForm } from '@inertiajs/vue3'
+import { Head, Link, useForm } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 
 defineProps({

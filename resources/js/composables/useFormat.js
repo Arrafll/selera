@@ -28,9 +28,33 @@ export function useFormat() {
     }).format(new Date(date))
   }
 
+  /** e.g. "2 jam lalu"; older than a month falls back to the date. */
+  const formatRelative = (date, empty = '-') => {
+    if (!date) return empty
+    const seconds = Math.max(0, Math.round((Date.now() - new Date(date).getTime()) / 1000))
+    if (seconds < 60) return 'baru saja'
+    const units = [
+      [60 * 60, 60, 'menit'],
+      [60 * 60 * 24, 60 * 60, 'jam'],
+      [60 * 60 * 24 * 30, 60 * 60 * 24, 'hari'],
+    ]
+    for (const [limit, size, label] of units) {
+      if (seconds < limit) return `${Math.floor(seconds / size)} ${label} lalu`
+    }
+    return formatShortDate(date)
+  }
+
+  /** e.g. "8 Des 2026". */
+  const formatShortDate = (date) => {
+    if (!date) return '-'
+    return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(date))
+  }
+
   return {
     formatPrice,
     formatDate,
     formatTime,
+    formatRelative,
+    formatShortDate,
   }
 }

@@ -1,5 +1,5 @@
 <template>
-  <form @submit.prevent="submit" class="bg-white rounded-2xl shadow-sm p-6 space-y-4 max-w-xl">
+  <form @submit.prevent="submit" :class="[platform ? 'bg-white rounded-xl border border-gray-200 p-5' : 'bg-white rounded-2xl shadow-sm p-6', 'space-y-4 max-w-xl']">
     <h2 class="text-sm font-semibold text-gray-800">Branding</h2>
 
     <div>
@@ -44,7 +44,7 @@
       </div>
     </div>
 
-    <button type="submit" :disabled="form.processing || !readable" class="w-full py-2 bg-brand-700 hover:bg-brand-600 disabled:opacity-60 text-white rounded-xl text-sm font-semibold">
+    <button type="submit" :disabled="form.processing || !readable" :class="[platform ? 'bg-selera-600 hover:bg-selera-700 rounded-lg' : 'bg-brand-700 hover:bg-brand-600 rounded-xl', 'w-full py-2 disabled:opacity-60 text-white text-sm font-semibold']">
       {{ form.processing ? 'Menyimpan...' : 'Simpan Branding' }}
     </button>
   </form>
@@ -57,9 +57,13 @@ import { useForm } from '@inertiajs/vue3'
 const props = defineProps({
   settings: { type: Object, required: true },
   action: { type: String, required: true },
+  // Super admin panel: platform colours, since no restaurant is active there.
+  platform: { type: Boolean, default: false },
 })
 
-const inputClass = 'w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500'
+const inputClass = props.platform
+  ? 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-selera-200 focus:border-selera-400'
+  : 'w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500'
 
 const uploads = [
   { key: 'logo', label: 'Logo', accept: 'image/jpeg,image/png,image/webp', hint: 'JPG, PNG, atau WEBP, maksimal 1 MB.' },

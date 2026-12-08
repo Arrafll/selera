@@ -73,7 +73,7 @@ class AdminController extends Controller
 
     private function homeRoute(User $user): string
     {
-        return $user->isSuperAdmin() ? 'superadmin.restaurants.index' : 'admin.dashboard';
+        return $user->isSuperAdmin() ? 'superadmin.dashboard' : 'admin.dashboard';
     }
 
     /** The intended URL, but only if it lies inside the user's own panel. */

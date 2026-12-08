@@ -54,6 +54,8 @@ class HandleInertiaRequests extends Middleware
                 'success'  => fn() => $request->session()->get('success'),
                 'error'    => fn() => $request->session()->get('error'),
                 'discount' => fn() => $request->session()->get('discount'),
+                // Super admin: a reset owner password, shown once.
+                'new_password' => fn() => $request->session()->get('new_password'),
             ],
             // Full cart shared globally so Order/Index can react to add/remove
             // without a separate cart-page navigation.

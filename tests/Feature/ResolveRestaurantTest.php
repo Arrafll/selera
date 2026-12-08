@@ -78,13 +78,12 @@ class ResolveRestaurantTest extends TestCase
         $this->get('/r/tidak-ada')->assertNotFound();
     }
 
-    public function test_root_redirects_to_the_first_active_restaurant(): void
+    public function test_root_is_the_platform_page_without_a_restaurant(): void
     {
-        $this->get('/')->assertRedirect('/r/resto-a');
-
-        $this->a->update(['is_active' => false]);
-
-        $this->get('/')->assertRedirect('/r/resto-b');
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Platform/Landing')
+            ->where('siteName', 'Selera')
+            ->where('restaurant.branding.name', null));
     }
 
     // ── QR entry and table session ───────────────────────────────────────────
@@ -129,11 +128,11 @@ class ResolveRestaurantTest extends TestCase
             ->assertStatus(422)
             ->assertJson(['error' => 'Kode voucher tidak ditemukan.']);
 
-        $this->post('/order', ['customer_name' => 'Budi', 'customer_phone' => '0800', 'voucher_code' => 'PUNYAB']);
+        // Refused outright, rather than silently ordering without the discount.
+        $this->post('/order', ['customer_name' => 'Budi', 'customer_phone' => '0800', 'voucher_code' => 'PUNYAB'])
+            ->assertSessionHasErrors('voucher_code');
 
-        $order = Order::withoutGlobalScope(RestaurantScope::class)->firstOrFail();
-        $this->assertNull($order->voucher_code);
-        $this->assertEquals(10000, $order->total_price);
+        $this->assertSame(0, Order::withoutGlobalScope(RestaurantScope::class)->count());
         $this->assertSame(0, (int) DB::table('vouchers')->where('id', $voucher->id)->value('used_count'));
     }
 

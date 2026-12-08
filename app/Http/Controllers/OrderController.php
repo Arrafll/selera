@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use App\Models\Order;
 use App\Services\OrderService;
+use App\Support\CurrentRestaurant;
 use Inertia\Inertia;
 
 class OrderController extends Controller
@@ -15,17 +18,31 @@ class OrderController extends Controller
 
     public function store(Request $request)
     {
+        // Codes are stored upper-case.
+        if (is_string($request->input('voucher_code'))) {
+            $request->merge(['voucher_code' => strtoupper(trim($request->input('voucher_code')))]);
+        }
+
+        // Prices are NOT taken from the request: OrderService reads them from the
+        // database, for menus of the table session's restaurant only.
         $validatedData = $request->validate([
             'customer_name'  => 'required|string|max:255',
             'customer_phone' => 'required|string|max:20',
             'notes'          => 'nullable|string|max:500',
-            'voucher_code'   => 'nullable|string|max:50',
+            'voucher_code'   => [
+                'nullable', 'string', 'max:50',
+                Rule::exists('vouchers', 'code')->where('restaurant_id', app(CurrentRestaurant::class)->id()),
+            ],
+        ], [
+            'voucher_code.exists' => 'Kode voucher tidak berlaku di restoran ini.',
         ]);
 
         $tableContext = $request->session()->get('table');
 
         try {
             $order = $this->orderService->createOrder($validatedData, $tableContext);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return back()->withErrors(['cart' => $e->getMessage()]);
         }

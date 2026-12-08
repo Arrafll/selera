@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\CartItem;
 use App\Models\Voucher;
+use App\Support\CurrentRestaurant;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class VoucherController extends Controller
 {
@@ -36,7 +39,18 @@ class VoucherController extends Controller
 
         $cartTotal = $cartItems->sum(fn ($item) => ($item->menu->price ?? 0) * $item->quantity);
 
-        $voucher = Voucher::where('code', strtoupper($request->voucher_code))->first();
+        // Only a voucher of the table session's restaurant counts: a code of
+        // another restaurant is "not found" here, even if it exists there.
+        $restaurantId = app(CurrentRestaurant::class)->id();
+        $code = strtoupper($request->voucher_code);
+
+        $belongsHere = Validator::make(['voucher_code' => $code], [
+            'voucher_code' => [Rule::exists('vouchers', 'code')->where('restaurant_id', $restaurantId)],
+        ])->passes();
+
+        $voucher = $belongsHere
+            ? Voucher::where('restaurant_id', $restaurantId)->where('code', $code)->first()
+            : null;
 
         if (! $voucher) {
             return $this->respondWithError($request, 'Kode voucher tidak ditemukan.');

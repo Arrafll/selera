@@ -11,14 +11,18 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\MenuReviewController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\RestaurantController;
+use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
+use App\Http\Controllers\SuperAdmin\OwnerController as SuperAdminOwnerController;
 use App\Http\Controllers\SuperAdmin\RestaurantController as SuperAdminRestaurantController;
 use App\Http\Controllers\TableQrController;
 use App\Http\Controllers\VoucherController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', [RestaurantController::class, 'home'])->name('home');
+// Landing page of the Selera platform; restaurants live under /r/{slug}.
+Route::get('/', [PlatformController::class, 'landing'])->name('home');
 
 // ── Customer-facing routes ───────────────────────────────────────────────────
 // restaurant.open: a deactivated restaurant shows a notice instead.
@@ -80,14 +84,21 @@ Route::post('/admin/login', [AdminController::class, 'login'])->name('admin.logi
     ->middleware('guest');
 
 // ── Super admin panel ─────────────────────────────────────────────────────────
+// No restaurant is ever deleted from here: its data goes with cascadeOnDelete.
 Route::middleware(['admin.auth', 'superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
-    Route::get('/', [SuperAdminRestaurantController::class, 'index'])->name('restaurants.index');
-    Route::get('/restaurants/create', [SuperAdminRestaurantController::class, 'create'])->name('restaurants.create');
-    Route::post('/restaurants', [SuperAdminRestaurantController::class, 'store'])->name('restaurants.store');
-    Route::get('/restaurants/{restaurant}/edit', [SuperAdminRestaurantController::class, 'edit'])->name('restaurants.edit');
-    Route::put('/restaurants/{restaurant}', [SuperAdminRestaurantController::class, 'update'])->name('restaurants.update');
-    Route::put('/restaurants/{restaurant}/branding', [SuperAdminRestaurantController::class, 'updateBranding'])->name('restaurants.branding');
-    Route::patch('/restaurants/{restaurant}/status', [SuperAdminRestaurantController::class, 'updateStatus'])->name('restaurants.status');
+    Route::get('/', SuperAdminDashboardController::class)->name('dashboard');
+
+    Route::prefix('restaurants')->name('restaurants.')->group(function () {
+        Route::get('/', [SuperAdminRestaurantController::class, 'index'])->name('index');
+        Route::get('/create', [SuperAdminRestaurantController::class, 'create'])->name('create');
+        Route::post('/', [SuperAdminRestaurantController::class, 'store'])->name('store');
+        Route::get('/{restaurant}', [SuperAdminRestaurantController::class, 'show'])->name('show')->whereNumber('restaurant');
+        Route::put('/{restaurant}', [SuperAdminRestaurantController::class, 'update'])->name('update');
+        Route::put('/{restaurant}/branding', [SuperAdminRestaurantController::class, 'updateBranding'])->name('branding');
+        Route::patch('/{restaurant}/status', [SuperAdminRestaurantController::class, 'updateStatus'])->name('status');
+        Route::put('/{restaurant}/owner', [SuperAdminOwnerController::class, 'update'])->name('owner.update');
+        Route::post('/{restaurant}/owner/reset-password', [SuperAdminOwnerController::class, 'resetPassword'])->name('owner.reset-password');
+    });
 });
 
 // ── Admin protected routes ────────────────────────────────────────────────────

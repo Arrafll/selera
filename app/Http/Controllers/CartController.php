@@ -17,6 +17,18 @@ class CartController extends Controller
             ?? abort(403, 'No table session.');
     }
 
+    /**
+     * menu_id must be a menu of the table session's restaurant (the active
+     * tenant, set by table.session), checked in the database, not by the scope.
+     */
+    private function menuRules(): array
+    {
+        return [
+            'required', 'integer',
+            Rule::exists('menus', 'id')->where('restaurant_id', app(CurrentRestaurant::class)->id()),
+        ];
+    }
+
     /** Return cart rows for the current session as a plain array. */
     public static function cartForSession(string $sessionId): array
     {
@@ -37,10 +49,7 @@ class CartController extends Controller
     public function add(Request $request)
     {
         $request->validate([
-            'menu_id'  => [
-                'required', 'integer',
-                Rule::exists('menus', 'id')->where('restaurant_id', app(CurrentRestaurant::class)->id()),
-            ],
+            'menu_id'  => $this->menuRules(),
             'quantity' => 'required|integer|min:1|max:99',
         ]);
 
@@ -67,7 +76,7 @@ class CartController extends Controller
     public function update(Request $request)
     {
         $request->validate([
-            'menu_id'  => 'required|integer',
+            'menu_id'  => $this->menuRules(),
             'quantity' => 'required|integer|min:1|max:99',
         ]);
 
@@ -83,7 +92,7 @@ class CartController extends Controller
     public function remove(Request $request)
     {
         $request->validate([
-            'menu_id' => 'required|integer',
+            'menu_id' => $this->menuRules(),
         ]);
 
         $sessionId = $this->sessionId($request);
