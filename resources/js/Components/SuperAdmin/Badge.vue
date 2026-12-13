@@ -1,17 +1,19 @@
 <template>
-  <span :class="['inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border', tones[tone]]">
+  <span :class="['inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap', variants[variant]]">
     <slot />
   </span>
 </template>
 
 <script setup>
 defineProps({
-  tone: { type: String, default: 'neutral', validator: (v) => ['success', 'neutral', 'warning'].includes(v) },
+  variant: { type: String, default: 'neutral', validator: (v) => ['ok', 'warn', 'bad', 'neutral', 'brand'].includes(v) },
 })
 
-const tones = {
-  success: 'bg-green-50 text-green-700 border-green-200',
-  neutral: 'bg-gray-100 text-gray-600 border-gray-200',
-  warning: 'bg-yellow-50 text-yellow-800 border-yellow-200',
+const variants = {
+  ok: 'bg-ok-bg text-ok',
+  warn: 'bg-warn-bg text-warn',
+  bad: 'bg-bad-bg text-bad',
+  neutral: 'bg-line text-[#4A4A4A]',
+  brand: 'bg-selera-50 text-selera-600',
 }
 </script>

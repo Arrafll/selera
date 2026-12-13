@@ -65,6 +65,11 @@ RUN mkdir -p storage/framework/{sessions,views,cache} \
 # Run post-install scripts now that full app is present
 RUN composer run-script post-autoload-dump --no-interaction
 
+# Release version shown in the super admin panel. Kept last so that a new
+# version does not invalidate the layers above.
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
 # PHP-FPM listens on 9000
 EXPOSE 9000
 

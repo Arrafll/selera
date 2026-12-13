@@ -26,28 +26,61 @@ class PlatformPagesTest extends TestCase
         $response = $this->get('/')->assertOk();
 
         $response->assertDontSee('Mas Agus')
-            ->assertSee('<title data-inertia="">Selera</title>', false)
-            ->assertSee('<meta name="description" content="Selera adalah platform pemesanan lewat QR', false)
+            ->assertSee('<title data-inertia="">Selera – Sistem pemesanan untuk restoran</title>', false)
+            ->assertSee('<meta name="description" content="Terima pesanan lewat QR di setiap meja, kelola menu, dan pantau penjualan restoranmu dari satu panel." />', false)
             ->assertInertia(fn ($page) => $page
                 ->component('Platform/Landing')
-                ->where('dashboardUrl', null));
+                ->where('dashboardUrl', null)
+                ->missing('restaurants')
+                ->missing('contact'));
     }
 
-    public function test_only_configured_contact_details_are_shared(): void
+    public function test_landing_page_has_the_hero_title(): void
     {
-        config(['selera.contact_email' => null, 'selera.contact_whatsapp' => '']);
-        $this->get('/')->assertInertia(fn ($page) => $page->where('contact', []));
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->component('Platform/Landing'));
 
-        config(['selera.contact_email' => 'halo@selera.id', 'selera.contact_whatsapp' => '0812-3456-7890']);
-        $this->get('/')->assertInertia(fn ($page) => $page->where('contact', [
-            'email' => 'halo@selera.id',
-            'whatsapp' => ['label' => '0812-3456-7890', 'url' => 'https://wa.me/6281234567890'],
-        ]));
+        // The page is rendered in the browser, so the hero text lives in the Vue file.
+        $source = file_get_contents(resource_path('js/Pages/Platform/Landing.vue'));
 
-        config(['selera.contact_email' => '', 'selera.contact_whatsapp' => '+62 812 1111 2222']);
-        $this->get('/')->assertInertia(fn ($page) => $page->where('contact', [
-            'whatsapp' => ['label' => '+62 812 1111 2222', 'url' => 'https://wa.me/6281211112222'],
-        ]));
+        $this->assertStringContainsString('Pelanggan pesan dari meja, dapur langsung tahu.', $source);
+        $this->assertStringNotContainsString('Mas Agus', $source);
+    }
+
+    public function test_without_a_contact_email_there_is_no_mailto_link(): void
+    {
+        foreach ([null, '', '   ', 'bukan-email'] as $email) {
+            config(['selera.contact_email' => $email]);
+
+            $response = $this->get('/')->assertOk();
+
+            $this->assertStringNotContainsString('mailto:', $response->getContent());
+            $response->assertInertia(fn ($page) => $page
+                ->where('contactEmail', null)
+                ->where('contactUrl', null));
+        }
+    }
+
+    public function test_with_a_contact_email_the_mailto_link_is_shared(): void
+    {
+        config(['selera.contact_email' => 'halo@selera.id']);
+
+        $response = $this->get('/')->assertOk();
+
+        $this->assertStringContainsString('mailto:halo@selera.id', $response->getContent());
+        $response->assertInertia(fn ($page) => $page
+            ->where('contactEmail', 'halo@selera.id')
+            ->where('contactUrl', 'mailto:halo@selera.id?subject=Tertarik%20pakai%20Selera'));
+    }
+
+    public function test_restaurant_page_is_unchanged_by_the_landing_page(): void
+    {
+        Restaurant::factory()->create(['name' => 'Bakmi Jawa Mas Agus', 'slug' => 'bakmi-jawa-mas-agus']);
+
+        $this->get('/r/bakmi-jawa-mas-agus')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Landing')
+            ->where('company.name', 'Bakmi Jawa Mas Agus')
+            ->missing('contactEmail')
+            ->missing('contactUrl'));
     }
 
     public function test_logged_in_users_get_the_dashboard_of_their_role(): void

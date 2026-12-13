@@ -1,15 +1,15 @@
 <template>
     <Head title="Masuk" />
-    <div class="min-h-screen bg-surface flex items-center justify-center px-4">
+    <div class="min-h-screen bg-surface font-platform text-ink flex items-center justify-center px-4">
         <div class="w-full max-w-md">
 
             <div class="text-center mb-8">
-                <Link :href="route('home')" class="inline-block text-3xl font-bold tracking-tight text-selera-600 hover:text-selera-700">
-                    Selera
+                <Link :href="route('home')" class="inline-block" aria-label="SELERA">
+                    <img :src="asset('/images/selera-logo.svg')" alt="SELERA" class="h-12 w-auto mx-auto" />
                 </Link>
 
                 <p class="text-gray-500 mt-1 text-sm">
-                    Masuk untuk mengelola restoran Anda
+                    Masuk untuk mengelola restoranmu
                 </p>
             </div>
 
@@ -64,7 +64,7 @@
 
                     <!-- Submit -->
                     <button type="submit" :disabled="form.processing"
-                        class="w-full bg-selera-600 hover:bg-selera-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-selera-200">
+                        class="w-full bg-selera-600 hover:bg-selera-700 disabled:opacity-60 text-white font-display font-bold h-12 rounded-full shadow-cta transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-selera-200">
                         {{ form.processing ? 'Memproses...' : 'Masuk' }}
                     </button>
 
@@ -82,6 +82,8 @@
 import { ref } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
+import { asset } from '@/utils/asset'
+import '@fontsource-variable/inter'
 
 defineProps({
     errors: {

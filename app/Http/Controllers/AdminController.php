@@ -62,6 +62,7 @@ class AdminController extends Controller
             }
 
             $request->session()->regenerate();
+            $user->forceFill(['last_login_at' => now()])->save();
 
             return redirect()->to($this->afterLoginUrl($request, $user));
         }

@@ -4,9 +4,10 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Restaurant;
+use App\Models\Scopes\RestaurantScope;
 use App\Models\User;
 use App\Services\BrandingService;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\Branding;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -14,70 +15,96 @@ use Inertia\Inertia;
 
 /**
  * Platform-level management. No tenant is active here, so any query on
- * tenant-owned data has to drop RestaurantScope explicitly (see
- * Restaurant::scopeWithActivity()). Restaurants are never deleted from here:
+ * tenant-owned data has to drop RestaurantScope explicitly. Restaurants are never deleted from here:
  * their data is removed with cascadeOnDelete.
  */
 class RestaurantController extends Controller
 {
     private const STATUSES = ['active' => true, 'inactive' => false];
 
+    /** Sort key in the URL => column or withCount alias. */
+    private const SORTS = ['name' => 'name', 'menus' => 'menus_count', 'tables' => 'tables_count', 'created_at' => 'created_at'];
+
     public function __construct(private BrandingService $branding) {}
 
+    /** Unknown or malformed query values fall back to the default. */
     public function index(Request $request)
     {
-        $q = trim((string) $request->query('q', ''));
-        $status = array_key_exists($request->query('status'), self::STATUSES) ? $request->query('status') : 'all';
+        $value = fn (string $key) => is_string($request->query($key)) ? $request->query($key) : '';
+        $oneOf = fn (string $key, array $allowed, string $default) => in_array($value($key), $allowed, true) ? $value($key) : $default;
 
-        $search = fn (Builder $query) => $query->when($q !== '', fn ($query) => $query->where(fn ($query) => $query
-            ->where('name', 'like', '%' . addcslashes($q, '%_\\') . '%')
-            ->orWhere('slug', 'like', '%' . addcslashes($q, '%_\\') . '%')));
+        $q = trim($value('q'));
+        $status = $oneOf('status', ['all', ...array_keys(self::STATUSES)], 'all');
+        $sort = $oneOf('sort', array_keys(self::SORTS), 'name');
+        $dir = $oneOf('dir', ['asc', 'desc'], 'asc');
 
-        $restaurants = $search(Restaurant::query())
+        $unscoped = fn ($relation) => $relation->withoutGlobalScope(RestaurantScope::class);
+        $like = '%' . addcslashes($q, '%_\\') . '%';
+
+        $page = Restaurant::query()
+            ->when($q !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->where('name', 'like', $like)
+                ->orWhere('slug', 'like', $like)))
             ->when($status !== 'all', fn ($query) => $query->where('is_active', self::STATUSES[$status]))
-            ->withActivity()
+            ->withCount(['menus' => $unscoped, 'tables' => $unscoped])
+            ->orderBy(self::SORTS[$sort], $dir)
+            // Keeps the order stable between pages.
             ->orderBy('name')
+            ->orderBy('id')
             ->paginate(20)
-            ->withQueryString()
-            ->through(fn (Restaurant $restaurant) => [
-                ...$restaurant->only('id', 'name', 'slug', 'is_active', 'menus_count', 'tables_count'),
-                'public_url' => $restaurant->publicUrl(),
-                'last_order_at' => $restaurant->last_order_at?->toIso8601String(),
-                'created_at' => $restaurant->created_at?->toIso8601String(),
-            ]);
+            ->withQueryString();
 
         return Inertia::render('SuperAdmin/Restaurants/Index', [
-            'restaurants' => $restaurants,
-            'filters' => ['q' => $q, 'status' => $status],
-            'counts' => [
-                'all' => $search(Restaurant::query())->count(),
-                'active' => $search(Restaurant::query())->where('is_active', true)->count(),
-                'inactive' => $search(Restaurant::query())->where('is_active', false)->count(),
+            // Picked by hand: the paginator's own array has a "total" key.
+            'restaurants' => [
+                'data' => $page->getCollection()->map(fn (Restaurant $restaurant) => [
+                    ...$restaurant->only('id', 'name', 'slug', 'is_active', 'menus_count', 'tables_count'),
+                    'public_url' => $restaurant->publicUrl(),
+                    'created_at' => $restaurant->created_at?->toIso8601String(),
+                ]),
+                'from' => $page->firstItem(),
+                'to' => $page->lastItem(),
+                'prev_page_url' => $page->previousPageUrl(),
+                'next_page_url' => $page->nextPageUrl(),
             ],
+            'filters' => ['q' => $q, 'status' => $status, 'sort' => $sort, 'dir' => $dir],
+            'total_all' => Restaurant::count(),
+            'total_filtered' => $page->total(),
         ]);
     }
 
     public function create()
     {
-        return Inertia::render('SuperAdmin/Restaurants/Create');
+        return Inertia::render('SuperAdmin/Restaurants/Create', [
+            'defaultColor' => Branding::DEFAULT_COLOR,
+        ]);
     }
 
+    /**
+     * Only name, slug and the owner account are required; everything else
+     * (hours, logo, branding) can be filled in now or later on the detail page.
+     */
     public function store(Request $request)
     {
+        $branding = $this->branding->rules();
+
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => $this->slugRules(),
-            'tagline' => ['nullable', 'string', 'max:255'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
+            ...$this->infoRules(),
             'owner_name' => ['required', 'string', 'max:255'],
             'owner_email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'owner_password' => ['required', 'string', 'min:8'],
+            // Left empty, the restaurant keeps the platform default.
+            'primary_color' => ['nullable', ...array_filter($branding['primary_color'], fn ($rule) => $rule !== 'required')],
+            'meta_title' => $branding['meta_title'],
+            'favicon' => $branding['favicon'],
         ]);
 
         // A restaurant without an owner (or the reverse) must never be left behind.
         $restaurant = DB::transaction(function () use ($data) {
-            $restaurant = Restaurant::create(collect($data)->only('name', 'slug', 'tagline', 'address', 'phone')->all());
+            $restaurant = Restaurant::create([
+                ...collect($data)->only('name', 'slug', 'tagline', 'address', 'phone')->all(),
+                'opening_hours' => $this->openingHours($data),
+            ]);
 
             User::create([
                 'name' => $data['owner_name'],
@@ -85,6 +112,12 @@ class RestaurantController extends Controller
                 'password' => $data['owner_password'], // hashed by the model cast
                 'role' => User::ROLE_OWNER,
                 'restaurant_id' => $restaurant->id,
+            ]);
+
+            // Uploads are stored under the restaurant's id, so they come last.
+            $this->branding->update($restaurant, [
+                'primary_color' => $data['primary_color'] ?? Branding::DEFAULT_COLOR,
+                ...collect($data)->only('meta_title', 'logo', 'favicon')->all(),
             ]);
 
             return $restaurant;
@@ -111,26 +144,15 @@ class RestaurantController extends Controller
             ],
             'owner' => $owner?->only('id', 'name', 'email'),
             'brandingSettings' => $this->branding->settings($restaurant),
-            'tab' => in_array($request->query('tab'), ['info', 'owner', 'status', 'branding'], true) ? $request->query('tab') : 'info',
+            'tab' => in_array($request->query('tab'), ['info', 'owner', 'branding'], true) ? $request->query('tab') : 'info',
         ]);
     }
 
     public function update(Request $request, Restaurant $restaurant)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => $this->slugRules($restaurant),
-            'tagline' => ['nullable', 'string', 'max:255'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'opening_hours' => ['nullable', 'array', 'max:14'],
-            'opening_hours.*.day' => ['required', 'string', 'max:50', 'distinct'],
-            'opening_hours.*.hours' => ['required', 'string', 'max:50'],
-            'logo' => $this->branding->logoRules(),
-        ]);
+        $data = $request->validate($this->infoRules($restaurant));
 
-        // An empty list is not sent at all by multipart forms, so absent means cleared.
-        $data['opening_hours'] = collect($data['opening_hours'] ?? [])->pluck('hours', 'day')->all() ?: null;
+        $data['opening_hours'] = $this->openingHours($data);
 
         $logo = $data['logo'] ?? null;
         unset($data['logo']);
@@ -161,6 +183,28 @@ class RestaurantController extends Controller
         $state = $restaurant->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
         return back()->with('success', "Restoran \"{$restaurant->name}\" {$state}.");
+    }
+
+    /** Fields of the "Info" section, shared by the create form and the detail page. */
+    private function infoRules(?Restaurant $ignore = null): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => $this->slugRules($ignore),
+            'tagline' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'opening_hours' => ['nullable', 'array', 'max:14'],
+            'opening_hours.*.day' => ['required', 'string', 'max:50', 'distinct'],
+            'opening_hours.*.hours' => ['required', 'string', 'max:50'],
+            'logo' => $this->branding->logoRules(),
+        ];
+    }
+
+    /** Rows of the form as day => hours. An empty list is not sent at all by multipart forms, so absent means none. */
+    private function openingHours(array $data): ?array
+    {
+        return collect($data['opening_hours'] ?? [])->pluck('hours', 'day')->all() ?: null;
     }
 
     private function slugRules(?Restaurant $ignore = null): array

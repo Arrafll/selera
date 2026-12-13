@@ -1,12 +1,12 @@
 <template>
   <div>
-    <label :for="id" class="block text-sm font-medium text-gray-700 mb-1">
+    <label :for="id" class="block text-sm font-semibold text-ink mb-1">
       {{ label }}
-      <span v-if="optional" class="font-normal text-gray-400">(opsional)</span>
+      <span v-if="optional" class="font-normal text-ink-muted">(opsional)</span>
     </label>
     <slot />
     <p v-if="error" class="mt-1 text-xs text-selera-700">{{ error }}</p>
-    <p v-else-if="hint" class="mt-1 text-xs text-gray-500">{{ hint }}</p>
+    <p v-else-if="hint" class="mt-1 text-xs text-ink-muted">{{ hint }}</p>
   </div>
 </template>
 

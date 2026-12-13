@@ -9,19 +9,36 @@ use Inertia\Inertia;
 /** Pages of the Selera platform itself, not of a restaurant. */
 class PlatformController extends Controller
 {
-    public const DESCRIPTION = 'Selera adalah platform pemesanan lewat QR untuk restoran: pelanggan scan QR di meja lalu memesan langsung dari ponsel.';
+    public const TITLE = 'Selera – Sistem pemesanan untuk restoran';
 
+    public const DESCRIPTION = 'Terima pesanan lewat QR di setiap meja, kelola menu, dan pantau penjualan restoranmu dari satu panel.';
+
+    public const MAIL_SUBJECT = 'Tertarik pakai Selera';
+
+    /** Only platform data: never a restaurant's or a customer's. */
     public function landing(Request $request)
     {
+        $email = $this->contactEmail();
+
         return Inertia::render('Platform/Landing', [
-            'contact' => array_filter([
-                'email' => config('selera.contact_email') ?: null,
-                'whatsapp' => $this->whatsapp(config('selera.contact_whatsapp')),
-            ]),
+            'contactEmail' => $email,
+            // Null when no email is set, so the page never gets an empty mailto link.
+            'contactUrl' => $email ? 'mailto:' . $email . '?subject=' . rawurlencode(self::MAIL_SUBJECT) : null,
             'dashboardUrl' => $this->dashboardUrl($request->user()),
+            // The page has no own title; app.js then shows siteName alone,
+            // and app.blade.php prints the same in the server HTML.
+            'siteName' => self::TITLE,
             // Printed in the server HTML by app.blade.php.
             'metaDescription' => self::DESCRIPTION,
         ]);
+    }
+
+    /** The configured address, or null when it is empty or not an email address. */
+    private function contactEmail(): ?string
+    {
+        $email = trim((string) config('selera.contact_email'));
+
+        return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
     }
 
     private function dashboardUrl(?User $user): ?string
@@ -31,22 +48,5 @@ class PlatformController extends Controller
             $user?->isOwner() => route('admin.dashboard'),
             default => null,
         };
-    }
-
-    /** The number as written plus a wa.me link (international format, digits only). */
-    private function whatsapp(?string $number): ?array
-    {
-        $digits = preg_replace('/\D/', '', (string) $number);
-
-        if ($digits === '') {
-            return null;
-        }
-
-        // A local 08xx number becomes 628xx.
-        if (str_starts_with($digits, '0')) {
-            $digits = '62' . substr($digits, 1);
-        }
-
-        return ['label' => trim($number), 'url' => "https://wa.me/{$digits}"];
     }
 }

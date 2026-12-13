@@ -1,6 +1,6 @@
 <template>
-  <form @submit.prevent="submit" :class="[platform ? 'bg-white rounded-xl border border-gray-200 p-5' : 'bg-white rounded-2xl shadow-sm p-6', 'space-y-4 max-w-xl']">
-    <h2 class="text-sm font-semibold text-gray-800">Branding</h2>
+  <form @submit.prevent="submit" :class="[platform ? 'bg-white rounded-2xl shadow-card p-6 w-full' : 'bg-white rounded-2xl shadow-sm p-6 max-w-xl', 'space-y-4']">
+    <h2 :class="platform ? 'font-display text-xl font-extrabold text-ink' : 'text-sm font-semibold text-gray-800'">Branding</h2>
 
     <div>
       <label for="primary_color" class="block text-sm font-medium text-gray-700 mb-1">Warna Utama</label>
@@ -44,7 +44,7 @@
       </div>
     </div>
 
-    <button type="submit" :disabled="form.processing || !readable" :class="[platform ? 'bg-selera-600 hover:bg-selera-700 rounded-lg' : 'bg-brand-700 hover:bg-brand-600 rounded-xl', 'w-full py-2 disabled:opacity-60 text-white text-sm font-semibold']">
+    <button type="submit" :disabled="form.processing || !readable" :class="[platform ? 'h-12 rounded-full font-display bg-selera-600 hover:bg-selera-700 shadow-cta focus:outline-none focus-visible:ring-2 focus-visible:ring-selera-200' : 'bg-brand-700 hover:bg-brand-600 rounded-xl', 'w-full py-2 disabled:opacity-60 text-white text-sm font-semibold']">
       {{ form.processing ? 'Menyimpan...' : 'Simpan Branding' }}
     </button>
   </form>
@@ -62,12 +62,12 @@ const props = defineProps({
 })
 
 const inputClass = props.platform
-  ? 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-selera-200 focus:border-selera-400'
+  ? 'w-full h-11 border border-gray-300 rounded-xl px-3 text-sm focus:outline-none focus:ring-2 focus:ring-selera-200 focus:border-selera-400'
   : 'w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500'
 
 const uploads = [
   { key: 'logo', label: 'Logo', accept: 'image/jpeg,image/png,image/webp', hint: 'JPG, PNG, atau WEBP, maksimal 1 MB.' },
-  { key: 'favicon', label: 'Favicon', accept: '.png,.ico', hint: 'PNG atau ICO, maksimal 1 MB.' },
+  { key: 'favicon', label: 'Favicon', accept: '.png,.ico', hint: 'PNG atau ICO, maksimal 1 MB. Kosongkan untuk memakai logo.' },
 ]
 
 const form = useForm({
@@ -81,7 +81,8 @@ const inputKey = ref(0)
 const picked = ref({ logo: null, favicon: null })
 
 const logoPreview = computed(() => picked.value.logo ?? props.settings.logo_url)
-const faviconPreview = computed(() => picked.value.favicon ?? props.settings.favicon_url)
+// Same order as App\Support\Branding::faviconPath: without a favicon the tab shows the logo.
+const faviconPreview = computed(() => picked.value.favicon ?? props.settings.favicon_url ?? logoPreview.value)
 
 function pick(key, event) {
   const file = event.target.files[0] ?? null

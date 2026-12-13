@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Restaurant;
 use App\Models\RestaurantTable;
 use App\Models\User;
+use App\Support\Branding;
 use App\Support\CurrentRestaurant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -168,49 +169,6 @@ class SuperAdminTest extends TestCase
 
     // ── Management ───────────────────────────────────────────────────────────
 
-    public function test_list_shows_status_activity_and_counts(): void
-    {
-        $this->travelTo(now()->startOfDay()->addHours(12));
-        app(CurrentRestaurant::class)->run($this->restaurant, function () {
-            Order::create(['customer_name' => 'x', 'customer_phone' => '0', 'total_price' => 1, 'status' => 'dipesan']);
-            RestaurantTable::factory()->count(2)->create();
-            Menu::create(['name' => 'Es', 'price' => 1000, 'category' => 'x']);
-        });
-
-        $this->actingAs($this->superAdmin)->get('/superadmin/restaurants')->assertInertia(fn ($page) => $page
-            ->component('SuperAdmin/Restaurants/Index')
-            ->where('restaurants.data.0.name', 'Resto A')
-            ->where('restaurants.data.0.slug', 'resto-a')
-            ->where('restaurants.data.0.public_url', url('/r/resto-a'))
-            ->where('restaurants.data.0.is_active', true)
-            ->where('restaurants.data.0.menus_count', 1)
-            ->where('restaurants.data.0.tables_count', 2)
-            ->where('restaurants.data.0.last_order_at', now()->toIso8601String())
-            ->where('restaurants.per_page', 20));
-    }
-
-    public function test_list_can_be_searched_and_filtered_by_status(): void
-    {
-        Restaurant::factory()->create(['name' => 'Sate Pak Kumis', 'slug' => 'sate-kumis', 'is_active' => false]);
-        Restaurant::factory()->create(['name' => 'Bakso Mantap', 'slug' => 'bakso-mantap']);
-        $this->actingAs($this->superAdmin);
-
-        $names = fn (string $query) => collect($this->get('/superadmin/restaurants' . $query)
-            ->viewData('page')['props']['restaurants']['data'])->pluck('name')->all();
-
-        $this->assertSame(['Bakso Mantap', 'Resto A', 'Sate Pak Kumis'], $names(''));
-        $this->assertSame(['Sate Pak Kumis'], $names('?status=inactive'));
-        $this->assertSame(['Bakso Mantap', 'Resto A'], $names('?status=active'));
-        $this->assertSame(['Sate Pak Kumis'], $names('?q=kumis'), 'by slug or name');
-        $this->assertSame(['Resto A'], $names('?q=RESTO'));
-        $this->assertSame([], $names('?q=%25'), 'LIKE wildcards are literal');
-
-        // Tab counts follow the search, not the status tab.
-        $this->get('/superadmin/restaurants?q=a&status=inactive')->assertInertia(fn ($page) => $page
-            ->where('filters', ['q' => 'a', 'status' => 'inactive'])
-            ->where('counts', ['all' => 3, 'active' => 2, 'inactive' => 1]));
-    }
-
     public function test_creating_a_restaurant_also_creates_its_owner(): void
     {
         $this->actingAs($this->superAdmin)
@@ -225,6 +183,51 @@ class SuperAdminTest extends TestCase
         $this->assertTrue($owner->isOwner());
         $this->assertSame($restaurant->id, $owner->restaurant_id);
         $this->assertTrue(Hash::check('rahasia-sekali', $owner->password));
+    }
+
+    public function test_new_restaurant_without_branding_gets_the_selera_colour(): void
+    {
+        $this->actingAs($this->superAdmin)
+            ->post('/superadmin/restaurants', $this->newRestaurantPayload(['primary_color' => '']))
+            ->assertSessionHasNoErrors();
+
+        $restaurant = Restaurant::where('slug', 'resto-baru')->firstOrFail();
+        $this->assertSame(Branding::DEFAULT_COLOR, $restaurant->primary_color);
+        $this->assertNull($restaurant->opening_hours);
+        $this->assertNull($restaurant->logo_path);
+        $this->assertNull($restaurant->favicon_path);
+    }
+
+    public function test_restaurant_can_be_created_with_hours_logo_and_branding(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->superAdmin)->post('/superadmin/restaurants', $this->newRestaurantPayload([
+            'opening_hours' => [['day' => 'Senin-Jumat', 'hours' => '09:00 - 21:00']],
+            'logo' => UploadedFile::fake()->image('logo.png'),
+            'primary_color' => '#1D4ED8',
+            'meta_title' => 'Resto Baru Online',
+            'favicon' => UploadedFile::fake()->create('favicon.png', 10, 'image/png'),
+        ]))->assertSessionHasNoErrors();
+
+        $restaurant = Restaurant::where('slug', 'resto-baru')->firstOrFail();
+        $this->assertSame(['Senin-Jumat' => '09:00 - 21:00'], $restaurant->opening_hours);
+        $this->assertSame('#1d4ed8', $restaurant->primary_color);
+        $this->assertSame('Resto Baru Online', $restaurant->meta_title);
+
+        foreach (['logo_path', 'favicon_path'] as $column) {
+            $this->assertStringStartsWith("storage/restaurants/{$restaurant->id}/branding/", $restaurant->{$column});
+            Storage::disk('public')->assertExists(str_replace('storage/', '', $restaurant->{$column}));
+        }
+    }
+
+    public function test_unreadable_colour_on_create_creates_nothing(): void
+    {
+        $this->actingAs($this->superAdmin)
+            ->post('/superadmin/restaurants', $this->newRestaurantPayload(['primary_color' => '#fbbf24']))
+            ->assertSessionHasErrors('primary_color');
+
+        $this->assertDatabaseMissing('restaurants', ['slug' => 'resto-baru']);
     }
 
     public function test_restaurant_is_rolled_back_when_the_owner_cannot_be_created(): void
@@ -256,51 +259,6 @@ class SuperAdminTest extends TestCase
 
     // ── Dashboard ────────────────────────────────────────────────────────────
 
-    public function test_dashboard_counts_across_restaurants(): void
-    {
-        $this->travelTo(now()->startOfDay()->addHours(12));
-        $this->restaurant->forceFill(['created_at' => now()->subMonth()])->save();
-        $b = Restaurant::factory()->create(['name' => 'Resto B']);
-        User::factory()->create(['restaurant_id' => $b->id]);
-        Restaurant::factory()->create(['name' => 'Resto C', 'is_active' => false]);
-
-        $order = ['customer_name' => 'x', 'customer_phone' => '0', 'total_price' => 1, 'status' => 'dipesan'];
-        $current = app(CurrentRestaurant::class);
-        $current->run($this->restaurant, function () use ($order) {
-            Order::create($order);
-            Order::create($order);
-            Menu::create(['name' => 'Es', 'price' => 1000, 'category' => 'x']);
-            RestaurantTable::factory()->create();
-        });
-        $current->run($b, function () use ($order) {
-            Order::create($order);
-            // Yesterday's order is not "today", but recent enough.
-            Order::create($order)->forceFill(['created_at' => now()->subDay()])->save();
-            Menu::create(['name' => 'Teh', 'price' => 1000, 'category' => 'x']);
-        });
-
-        $this->actingAs($this->superAdmin)->get('/superadmin')->assertInertia(fn ($page) => $page
-            ->component('SuperAdmin/Dashboard')
-            ->where('stats', ['active' => 2, 'inactive' => 1, 'ordersToday' => 3, 'idle' => 0])
-            ->where('system.owners', 2)
-            ->where('system.environment', 'testing')
-            ->where('attention.total', 1)
-            ->where('attention.items.0.name', 'Resto B')
-            ->where('attention.items.0.reasons', ['Belum ada meja'])
-            ->where('latest.0.name', 'Resto C')
-            ->has('latest', 3));
-
-        // A week later both are idle; B has no table either.
-        $this->travel(8)->days();
-
-        $this->get('/superadmin')->assertInertia(fn ($page) => $page
-            ->where('stats.ordersToday', 0)
-            ->where('stats.idle', 2)
-            ->where('attention.total', 2)
-            ->where('attention.items.0.reasons', ['Tanpa order 7 hari'])
-            ->where('attention.items.1.reasons', ['Belum ada meja', 'Tanpa order 7 hari']));
-    }
-
     public function test_panel_never_contains_customer_data(): void
     {
         app(CurrentRestaurant::class)->run($this->restaurant, fn () => Order::create([
@@ -313,7 +271,7 @@ class SuperAdminTest extends TestCase
         $id = $this->restaurant->id;
 
         foreach (['/superadmin', '/superadmin/restaurants', '/superadmin/restaurants/create',
-            "/superadmin/restaurants/{$id}", "/superadmin/restaurants/{$id}?tab=owner", "/superadmin/restaurants/{$id}?tab=status"] as $url) {
+            "/superadmin/restaurants/{$id}", "/superadmin/restaurants/{$id}?tab=owner", "/superadmin/restaurants/{$id}?tab=branding"] as $url) {
             $content = $this->get($url)->assertOk()->getContent();
 
             foreach (['customer_name', 'customer_phone', 'Budi Pelanggan Rahasia', '081299998888'] as $secret) {

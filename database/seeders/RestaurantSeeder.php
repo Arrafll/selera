@@ -25,6 +25,7 @@ class RestaurantSeeder extends Seeder
             'logo_path' => 'images/logo.jpeg',
             'favicon_path' => 'images/logo.ico',
             'hero_image_path' => 'images/hero.jpg',
+            'primary_color' => '#b45309', // its own amber, not the platform's red
         ]);
     }
 }

@@ -69,8 +69,21 @@ class BrandingTest extends TestCase
             ->where('restaurant.branding.name', 'Resto B')
             ->where('restaurant.branding.colors.700', '#15803d')
             ->where('restaurant.branding.logo_url', null)
-            ->where('restaurant.branding.favicon_url', asset('favicon.ico'))
+            ->where('restaurant.branding.favicon_url', asset(Branding::DEFAULT_FAVICON))
             ->where('siteName', 'B Enak Sekali'));
+    }
+
+    public function test_favicon_falls_back_to_the_logo_then_the_selera_icon(): void
+    {
+        $this->b->update(['logo_path' => 'images/b.png']);
+
+        $this->get('/r/resto-b')
+            ->assertSee('<link rel="icon" href="' . asset('images/b.png') . '" />', false)
+            ->assertInertia(fn ($page) => $page->where('restaurant.branding.favicon_url', asset('images/b.png')));
+
+        $this->b->update(['logo_path' => null]);
+
+        $this->get('/r/resto-b')->assertSee('<link rel="icon" href="' . asset(Branding::DEFAULT_FAVICON) . '" />', false);
     }
 
     public function test_colours_title_and_favicon_are_in_the_server_html(): void
@@ -79,7 +92,7 @@ class BrandingTest extends TestCase
             ->assertSee('--brand-700:#1d4ed8;', false)
             ->assertSee('<title data-inertia="">Resto A</title>', false)
             ->assertSee('<link rel="icon" href="' . asset('images/a.ico') . '" />', false)
-            ->assertDontSee('#b45309', false);
+            ->assertDontSee(Branding::DEFAULT_COLOR, false);
 
         $this->get('/r/resto-b')->assertSee('--brand-700:#15803d;', false);
     }
@@ -129,9 +142,13 @@ class BrandingTest extends TestCase
         $this->assertSame($sorted, $ratios);
     }
 
-    public function test_default_colour_keeps_the_original_amber_scale(): void
+    public function test_default_colour_is_the_selera_scale(): void
     {
-        $this->assertSame('#f59e0b', Branding::palette(Branding::DEFAULT_COLOR)[500]);
+        $palette = Branding::palette(Branding::DEFAULT_COLOR);
+
+        // selera-600 and selera-500 from app.css.
+        $this->assertSame('#bd0100', $palette[700]);
+        $this->assertSame('#d63a38', $palette[500]);
         $this->assertSame(Branding::DEFAULT_COLOR, (new Restaurant)->primary_color);
         $this->assertGreaterThanOrEqual(4.5, Branding::contrastWithWhite(Branding::DEFAULT_COLOR));
     }
@@ -140,7 +157,7 @@ class BrandingTest extends TestCase
     {
         $this->a->update(['primary_color' => '}</style']);
 
-        $this->get('/r/resto-a')->assertSee('--brand-700:#b45309;', false)->assertDontSee('--brand-700:}', false);
+        $this->get('/r/resto-a')->assertSee('--brand-700:' . Branding::DEFAULT_COLOR . ';', false)->assertDontSee('--brand-700:}', false);
     }
 
     public function test_low_contrast_and_invalid_colours_are_rejected(): void

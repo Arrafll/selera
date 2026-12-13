@@ -15,9 +15,6 @@ class Restaurant extends Model
 {
     use HasFactory;
 
-    /** An active restaurant without orders for this many days needs attention. */
-    public const IDLE_DAYS = 7;
-
     protected $fillable = [
         'name',
         'slug',
@@ -42,9 +39,21 @@ class Restaurant extends Model
     protected $casts = [
         'opening_hours' => 'array',
         'is_active' => 'boolean',
-        // Filled by scopeWithActivity().
+        'deactivated_at' => 'datetime',
+        // Filled by scopeWithActivity() and RestaurantSetup::apply().
         'last_order_at' => 'datetime',
+        'first_order_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        // Every way of switching a restaurant off or on goes through here.
+        static::saving(function (self $restaurant) {
+            if ($restaurant->isDirty('is_active')) {
+                $restaurant->deactivated_at = $restaurant->is_active ? null : now();
+            }
+        });
+    }
 
     /** Tenant-scoped: drop RestaurantScope explicitly outside a tenant context. */
     public function orders()
@@ -81,52 +90,6 @@ class Restaurant extends Model
         return $query
             ->withCount(['menus' => $unscoped, 'tables' => $unscoped])
             ->withMax(['orders as last_order_at' => $unscoped], 'created_at');
-    }
-
-    /** Active restaurants with no menu, no table, or no recent order. */
-    public function scopeNeedingAttention(Builder $query): Builder
-    {
-        $unscoped = fn ($relation) => $relation->withoutGlobalScope(RestaurantScope::class);
-
-        return $query->where('is_active', true)->where(fn ($q) => $q
-            ->whereDoesntHave('menus', $unscoped)
-            ->orWhereDoesntHave('tables', $unscoped)
-            ->orWhereDoesntHave('orders', fn ($orders) => self::recentOrders($orders)));
-    }
-
-    /** Active restaurants without an order in the last IDLE_DAYS days. */
-    public function scopeIdle(Builder $query): Builder
-    {
-        return $query->where('is_active', true)
-            ->whereDoesntHave('orders', fn ($orders) => self::recentOrders($orders));
-    }
-
-    private static function recentOrders(Builder $orders): Builder
-    {
-        return $orders->withoutGlobalScope(RestaurantScope::class)
-            ->where('created_at', '>=', now()->subDays(self::IDLE_DAYS));
-    }
-
-    /**
-     * Why an active restaurant needs attention. Needs scopeWithActivity().
-     *
-     * @return list<string>
-     */
-    public function attentionReasons(): array
-    {
-        if (! $this->is_active) {
-            return [];
-        }
-
-        $idleSince = now()->subDays(self::IDLE_DAYS);
-
-        return array_values(array_filter([
-            $this->menus_count === 0 ? 'Belum ada menu' : null,
-            $this->tables_count === 0 ? 'Belum ada meja' : null,
-            ! $this->last_order_at || $this->last_order_at->lt($idleSince)
-                ? 'Tanpa order ' . self::IDLE_DAYS . ' hari'
-                : null,
-        ]));
     }
 
     public function publicUrl(): string

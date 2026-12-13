@@ -82,7 +82,7 @@ class ResolveRestaurantTest extends TestCase
     {
         $this->get('/')->assertOk()->assertInertia(fn ($page) => $page
             ->component('Platform/Landing')
-            ->where('siteName', 'Selera')
+            ->where('siteName', 'Selera – Sistem pemesanan untuk restoran')
             ->where('restaurant.branding.name', null));
     }
 

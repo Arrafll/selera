@@ -3,23 +3,23 @@
     :title="record.name"
     :breadcrumbs="[{ label: 'Site Management', href: route('superadmin.restaurants.index') }, { label: record.name }]"
   >
-    <!-- Header -->
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-5">
-      <img v-if="record.logo_url" :src="record.logo_url" :alt="`Logo ${record.name}`" class="w-12 h-12 rounded-lg border border-gray-200 bg-white object-contain" />
-      <div class="min-w-0">
-        <div class="flex items-center gap-3">
-          <h2 class="text-xl font-semibold text-gray-900 truncate">{{ record.name }}</h2>
-          <Badge :tone="record.is_active ? 'success' : 'neutral'">{{ record.is_active ? 'Aktif' : 'Nonaktif' }}</Badge>
-        </div>
-        <a :href="record.public_url" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm font-mono text-gray-500 hover:text-selera-600">
+    <PageHeader :title="record.name">
+      <template v-if="record.logo_url" #leading>
+        <img :src="record.logo_url" :alt="`Logo ${record.name}`" class="w-14 h-14 shrink-0 rounded-xl border border-line bg-white object-contain" />
+      </template>
+      <template #badge>
+        <Badge :variant="record.is_active ? 'ok' : 'neutral'">{{ record.is_active ? 'Aktif' : 'Nonaktif' }}</Badge>
+      </template>
+      <template #subtitle>
+        <a :href="record.public_url" target="_blank" rel="noopener" class="inline-flex items-center gap-1 hover:text-selera-600">
           /r/{{ record.slug }}
           <ArrowTopRightOnSquareIcon class="w-3.5 h-3.5" />
         </a>
-      </div>
-    </div>
+      </template>
+    </PageHeader>
 
     <!-- Tabs -->
-    <nav class="flex gap-6 border-b border-gray-200 mb-6" aria-label="Bagian restoran">
+    <nav class="flex gap-6 border-b border-line overflow-x-auto" aria-label="Bagian restoran">
       <Link
         v-for="item in tabs"
         :key="item.key"
@@ -30,8 +30,8 @@
         replace
         :aria-current="tab === item.key ? 'page' : undefined"
         :class="[
-          'pb-3 -mb-px border-b-2 text-sm font-medium',
-          tab === item.key ? 'border-selera-500 text-selera-600' : 'border-transparent text-gray-500 hover:text-gray-700',
+          'h-11 shrink-0 flex items-center border-b-2 font-display text-sm font-bold',
+          tab === item.key ? 'border-selera-600 text-selera-600' : 'border-transparent text-ink-muted hover:text-ink',
         ]"
       >
         {{ item.label }}
@@ -39,18 +39,18 @@
     </nav>
 
     <!-- a. Info -->
-    <form v-if="tab === 'info'" class="max-w-3xl space-y-6" @submit.prevent="saveInfo">
-      <Card title="Info restoran">
+    <form v-if="tab === 'info'" class="w-full space-y-6" @submit.prevent="saveInfo">
+      <Panel title="Info restoran">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field id="name" label="Nama restoran" :error="info.errors.name" class="sm:col-span-2">
             <input id="name" v-model="info.name" type="text" required :class="inputClass" />
           </Field>
           <Field id="slug" label="Slug" :error="info.errors.slug" class="sm:col-span-2" hint="Huruf kecil, angka, dan tanda hubung.">
-            <input id="slug" v-model="info.slug" type="text" required :class="[inputClass, 'font-mono']" />
+            <input id="slug" v-model="info.slug" type="text" required :class="inputClass" />
           </Field>
-          <div v-if="slugChanged" class="sm:col-span-2 flex gap-3 rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800" role="alert">
+          <div v-if="slugChanged" class="sm:col-span-2 flex gap-3 rounded-lg border border-warn-bg bg-warn-bg px-4 py-3 text-sm text-warn" role="alert">
             <ExclamationTriangleIcon class="w-5 h-5 shrink-0" />
-            <p>Link <span class="font-mono">/r/{{ record.slug }}</span> lama akan mati, QR meja tidak terpengaruh.</p>
+            <p>Link <span>/r/{{ record.slug }}</span> lama akan mati, QR meja tidak terpengaruh.</p>
           </div>
           <Field id="tagline" label="Tagline" :error="info.errors.tagline" optional class="sm:col-span-2">
             <input id="tagline" v-model="info.tagline" type="text" :class="inputClass" />
@@ -62,58 +62,61 @@
             <input id="phone" v-model="info.phone" type="tel" :class="inputClass" />
           </Field>
         </div>
-      </Card>
+      </Panel>
 
-      <Card title="Jam buka">
+      <Panel title="Jam buka">
         <div class="space-y-2">
           <div v-for="(row, index) in info.opening_hours" :key="index">
             <div class="flex gap-2">
               <input v-model="row.day" type="text" placeholder="Senin-Jumat" aria-label="Hari" required :class="inputClass" />
               <input v-model="row.hours" type="text" placeholder="09:00 - 21:00" aria-label="Jam" required :class="inputClass" />
-              <button type="button" class="px-3 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50" aria-label="Hapus baris" @click="info.opening_hours.splice(index, 1)">
+              <Button variant="secondary" class="w-11 shrink-0 !px-0" aria-label="Hapus baris" @click="info.opening_hours.splice(index, 1)">
                 <XMarkIcon class="w-4 h-4" />
-              </button>
+              </Button>
             </div>
             <p v-if="rowError(index)" class="mt-1 text-xs text-selera-700">{{ rowError(index) }}</p>
           </div>
-          <p v-if="!info.opening_hours.length" class="text-sm text-gray-500">Belum ada jam buka.</p>
+          <p v-if="!info.opening_hours.length" class="text-sm text-ink-muted">Belum ada jam buka.</p>
         </div>
-        <button type="button" class="mt-3 text-sm font-medium text-selera-600 hover:text-selera-700" @click="info.opening_hours.push({ day: '', hours: '' })">
+        <Button variant="ghost" class="mt-3" @click="info.opening_hours.push({ day: '', hours: '' })">
           + Tambah baris
-        </button>
-      </Card>
+        </Button>
+      </Panel>
 
-      <Card title="Logo" description="JPG, PNG, atau WebP, maksimal 1 MB.">
+      <Panel title="Logo" subtitle="JPG, PNG, atau WebP, maksimal 1 MB.">
         <div class="flex items-center gap-4">
-          <div class="w-16 h-16 rounded-lg border border-gray-200 bg-surface flex items-center justify-center overflow-hidden">
+          <div class="w-16 h-16 rounded-lg border border-line bg-surface flex items-center justify-center overflow-hidden">
             <img v-if="logoPreview || record.logo_url" :src="logoPreview || record.logo_url" alt="" class="w-full h-full object-contain" />
             <PhotoIcon v-else class="w-6 h-6 text-gray-300" />
           </div>
           <div>
-            <label for="logo" class="inline-block cursor-pointer px-3 py-1.5 text-sm font-medium rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50">
-              Pilih file
-            </label>
+            <Button as="label" variant="secondary" for="logo">Pilih file</Button>
             <input id="logo" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickLogo" />
-            <p v-if="info.logo" class="mt-1 text-xs text-gray-500">{{ info.logo.name }}</p>
+            <p v-if="info.logo" class="mt-1 text-xs text-ink-muted">{{ info.logo.name }}</p>
             <p v-if="info.errors.logo" class="mt-1 text-xs text-selera-700">{{ info.errors.logo }}</p>
           </div>
         </div>
-      </Card>
+      </Panel>
 
-      <div class="flex justify-end">
-        <button type="submit" :disabled="info.processing" class="px-4 py-2 bg-selera-600 hover:bg-selera-700 disabled:opacity-60 text-white text-sm font-semibold rounded-lg">
+      <!-- The status is shown in the header; switching it always asks first. -->
+      <div class="flex items-center justify-end gap-3">
+        <Button v-if="record.is_active" variant="warning" @click="confirming = 'deactivate'">Nonaktifkan restoran</Button>
+        <Button v-else variant="secondary" @click="confirming = 'activate'">Aktifkan restoran</Button>
+        <Button type="submit" :disabled="info.processing">
           {{ info.processing ? 'Menyimpan...' : 'Simpan perubahan' }}
-        </button>
+        </Button>
       </div>
     </form>
 
     <!-- b. Owner account -->
-    <div v-else-if="tab === 'owner'" class="max-w-3xl space-y-6">
-      <p v-if="!owner" class="bg-white rounded-xl border border-gray-200 p-5 text-sm text-gray-500">Restoran ini belum punya akun owner.</p>
+    <div v-else-if="tab === 'owner'" class="w-full space-y-6">
+      <Panel v-if="!owner">
+        <EmptyState :icon="UserIcon" message="Restoran ini belum punya akun owner." />
+      </Panel>
 
       <template v-else>
         <form @submit.prevent="saveOwner">
-          <Card title="Akun owner" description="Dipakai owner untuk masuk ke panel restoran.">
+          <Panel title="Akun owner" subtitle="Dipakai owner untuk masuk ke panel restoran.">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field id="owner_name" label="Nama" :error="ownerForm.errors.name">
                 <input id="owner_name" v-model="ownerForm.name" type="text" required :class="inputClass" />
@@ -123,63 +126,29 @@
               </Field>
             </div>
             <div class="mt-5 flex justify-end">
-              <button type="submit" :disabled="ownerForm.processing || !ownerForm.isDirty" class="px-4 py-2 bg-selera-600 hover:bg-selera-700 disabled:opacity-60 text-white text-sm font-semibold rounded-lg">
+              <Button type="submit" :disabled="ownerForm.processing || !ownerForm.isDirty">
                 {{ ownerForm.processing ? 'Menyimpan...' : 'Simpan' }}
-              </button>
+              </Button>
             </div>
-          </Card>
+          </Panel>
         </form>
 
-        <Card title="Reset password" description="Membuat password acak baru. Password lama tidak bisa dipakai lagi.">
-          <div v-if="newPassword" class="mb-4 rounded-lg border border-green-200 bg-green-50 p-4">
-            <p class="text-sm text-green-800">Password baru untuk {{ owner.email }}. Sampaikan ke owner; password ini hanya ditampilkan sekali.</p>
+        <Panel title="Reset password" subtitle="Membuat password acak baru. Password lama tidak bisa dipakai lagi.">
+          <div v-if="newPassword" class="mb-4 rounded-lg border border-ok-bg bg-ok-bg p-4">
+            <p class="text-sm text-ok">Password baru untuk {{ owner.email }}. Sampaikan ke owner; password ini hanya ditampilkan sekali.</p>
             <div class="mt-2 flex items-center gap-2">
-              <code class="flex-1 px-3 py-2 rounded-lg bg-white border border-green-200 font-mono text-sm text-gray-900 select-all">{{ newPassword }}</code>
-              <button type="button" class="px-3 py-2 text-sm font-medium rounded-lg border border-green-300 text-green-800 hover:bg-green-100" @click="copyPassword">
+              <code class="flex-1 px-3 py-2 rounded-lg bg-white border border-line font-mono text-sm text-ink select-all">{{ newPassword }}</code>
+              <Button variant="secondary" @click="copyPassword">
                 {{ copied ? 'Tersalin' : 'Salin' }}
-              </button>
+              </Button>
             </div>
           </div>
-          <button type="button" class="px-4 py-2 text-sm font-semibold rounded-lg border border-selera-300 text-selera-700 hover:bg-selera-50" @click="confirming = 'reset'">
-            Reset password
-          </button>
-        </Card>
+          <Button variant="danger" @click="confirming = 'reset'">Reset password</Button>
+        </Panel>
       </template>
     </div>
 
-    <!-- c. Status -->
-    <div v-else-if="tab === 'status'" class="max-w-3xl">
-      <Card title="Status restoran">
-        <div class="flex items-start gap-4">
-          <Badge :tone="record.is_active ? 'success' : 'neutral'">{{ record.is_active ? 'Aktif' : 'Nonaktif' }}</Badge>
-          <p class="text-sm text-gray-600">
-            <template v-if="record.is_active">
-              Restoran menerima pesanan. Jika dinonaktifkan, halaman publik dan QR meja menampilkan
-              "sedang tidak menerima pesanan". Owner tetap bisa login ke panelnya.
-            </template>
-            <template v-else>
-              Halaman publik dan QR meja menampilkan "sedang tidak menerima pesanan". Owner tetap bisa login.
-              Aktifkan kembali agar pelanggan bisa memesan.
-            </template>
-          </p>
-        </div>
-        <div class="mt-5 flex justify-end">
-          <button
-            v-if="record.is_active"
-            type="button"
-            class="px-4 py-2 text-sm font-semibold rounded-lg border border-selera-300 text-selera-700 hover:bg-selera-50"
-            @click="confirming = 'deactivate'"
-          >
-            Nonaktifkan restoran
-          </button>
-          <button v-else type="button" class="px-4 py-2 bg-selera-600 hover:bg-selera-700 text-white text-sm font-semibold rounded-lg" @click="confirming = 'activate'">
-            Aktifkan restoran
-          </button>
-        </div>
-      </Card>
-    </div>
-
-    <!-- d. Branding: colours, tab title, logo and favicon seen by customers -->
+    <!-- c. Branding: colours, tab title, logo and favicon seen by customers -->
     <BrandingForm
       v-else-if="tab === 'branding'"
       platform
@@ -191,8 +160,8 @@
     <ConfirmDialog :open="confirming === 'reset'" title="Reset password owner?" confirm-label="Reset password" danger :processing="busy" @cancel="confirming = null" @confirm="resetPassword">
       Password {{ owner?.email }} diganti dengan password acak baru. Owner harus memakai password baru itu untuk masuk.
     </ConfirmDialog>
-    <ConfirmDialog :open="confirming === 'deactivate'" :title="`Nonaktifkan ${record.name}?`" confirm-label="Nonaktifkan" danger :processing="busy" @cancel="confirming = null" @confirm="setActive(false)">
-      Halaman publik <span class="font-mono">/r/{{ record.slug }}</span> dan semua QR meja akan menampilkan "sedang tidak menerima pesanan". Owner tetap bisa login.
+    <ConfirmDialog :open="confirming === 'deactivate'" :title="`Nonaktifkan ${record.name}?`" confirm-label="Nonaktifkan" warning :processing="busy" @cancel="confirming = null" @confirm="setActive(false)">
+      Halaman publik <span>/r/{{ record.slug }}</span> dan semua QR meja akan menampilkan "sedang tidak menerima pesanan". Owner tetap bisa login.
     </ConfirmDialog>
     <ConfirmDialog :open="confirming === 'activate'" :title="`Aktifkan ${record.name}?`" confirm-label="Aktifkan" :processing="busy" @cancel="confirming = null" @confirm="setActive(true)">
       Pelanggan bisa membuka halaman publik dan memesan lewat QR meja lagi.
@@ -204,9 +173,12 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { Link, router, useForm, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-import { ArrowTopRightOnSquareIcon, ExclamationTriangleIcon, PhotoIcon, XMarkIcon } from '@heroicons/vue/24/outline'
+import { ArrowTopRightOnSquareIcon, ExclamationTriangleIcon, PhotoIcon, UserIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 import SuperAdminLayout from '@/Layouts/SuperAdminLayout.vue'
-import Card from '@/Components/SuperAdmin/Card.vue'
+import Panel from '@/Components/SuperAdmin/Panel.vue'
+import PageHeader from '@/Components/SuperAdmin/PageHeader.vue'
+import Button from '@/Components/SuperAdmin/Button.vue'
+import EmptyState from '@/Components/SuperAdmin/EmptyState.vue'
 import Field from '@/Components/SuperAdmin/Field.vue'
 import Badge from '@/Components/SuperAdmin/Badge.vue'
 import ConfirmDialog from '@/Components/SuperAdmin/ConfirmDialog.vue'
@@ -223,7 +195,6 @@ const props = defineProps({
 const tabs = [
   { key: 'info', label: 'Info' },
   { key: 'owner', label: 'Akun owner' },
-  { key: 'status', label: 'Status' },
   { key: 'branding', label: 'Branding' },
 ]
 

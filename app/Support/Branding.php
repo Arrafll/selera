@@ -9,17 +9,24 @@ class Branding
 {
     public const PLATFORM_NAME = 'Selera';
 
-    public const DEFAULT_COLOR = '#b45309'; // Tailwind amber-700
+    /** Selera red (selera-600 in resources/css/app.css), used until a restaurant picks its own. */
+    public const DEFAULT_COLOR = '#bd0100';
+
+    /** Selera icon, used for platform pages and restaurants without their own favicon. Relative to public/. */
+    public const DEFAULT_FAVICON = 'images/selera-icon.svg';
 
     public const MIN_CONTRAST = 4.5;
 
     public const HEX_PATTERN = '/^#[0-9a-fA-F]{6}$/';
 
-    /** The default keeps Tailwind's own amber scale rather than a computed one. */
+    /**
+     * The default follows the platform's own selera scale (app.css), shifted so
+     * that selera-600 lands on shade 700, the shade buttons use.
+     */
     private const DEFAULT_PALETTE = [
-        50 => '#fffbeb', 100 => '#fef3c7', 200 => '#fde68a', 300 => '#fcd34d',
-        400 => '#fbbf24', 500 => '#f59e0b', 600 => '#d97706', 700 => '#b45309',
-        800 => '#92400e', 900 => '#78350f', 950 => '#451a03',
+        50 => '#fdecec', 100 => '#f8d7d6', 200 => '#f3b3b2', 300 => '#f08a87',
+        400 => '#e5625f', 500 => '#d63a38', 600 => '#c41a1a', 700 => '#bd0100',
+        800 => '#9a0100', 900 => '#7d0100', 950 => '#550000',
     ];
 
     /** shade => [colour mixed in, how much of it]. The chosen colour is shade 700. */
@@ -77,8 +84,14 @@ class Branding
             'primary_color' => $color,
             'colors' => self::palette($color),
             'logo_url' => $restaurant?->logo_path ? asset($restaurant->logo_path) : null,
-            'favicon_url' => asset($restaurant?->favicon_path ?: 'favicon.ico'),
+            'favicon_url' => asset(self::faviconPath($restaurant)),
         ];
+    }
+
+    /** Own favicon first, then the restaurant's logo, then the Selera icon. Relative to public/. */
+    public static function faviconPath(?Restaurant $restaurant): string
+    {
+        return $restaurant?->favicon_path ?: $restaurant?->logo_path ?: self::DEFAULT_FAVICON;
     }
 
     /** Name used in the browser tab for customer-facing pages. */

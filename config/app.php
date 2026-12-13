@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    /* Release version, set at deploy time (e.g. from the git tag). */
+    'version' => env('APP_VERSION'),
+
     'subpath' => trim(env('APP_SUBPATH', ''), '/'),
 
     /*

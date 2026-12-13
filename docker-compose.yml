@@ -11,6 +11,8 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:8000:80"     # Host Nginx proxies to this port
+    volumes:
+      - storage_data:/var/www/html/storage:ro   # serves /storage uploads
     depends_on:
       - app
     networks:
@@ -21,6 +23,8 @@ services:
       context: .
       dockerfile: Dockerfile
       target: app
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
     container_name: bakmi_app
     restart: unless-stopped
     env_file: .env

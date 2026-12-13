@@ -1,99 +1,97 @@
 <template>
   <Head :title="title" />
-  <div class="min-h-screen bg-surface lg:flex">
+  <div class="min-h-screen bg-surface font-platform text-ink lg:flex">
     <!-- Backdrop when the sidebar is opened on a small screen -->
-    <div v-if="sidebarOpen" class="fixed inset-0 z-30 bg-gray-900/30 lg:hidden" @click="sidebarOpen = false" />
+    <div v-if="sidebarOpen" class="fixed inset-0 z-30 bg-ink/30 lg:hidden" @click="sidebarOpen = false" />
 
-    <!-- Sidebar -->
+    <!-- Sidebar (a drawer below lg) -->
     <aside
       :class="[
-        'fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-white border-r border-gray-200 flex flex-col transition-transform duration-200',
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+        'fixed inset-y-0 left-0 z-40 w-[248px] shrink-0 bg-white border-r border-line px-4 py-6 flex flex-col transition-all duration-200',
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full max-lg:invisible',
         'lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
       ]"
     >
-      <div class="h-16 px-5 flex items-center justify-between border-b border-gray-100">
-        <Link :href="route('superadmin.dashboard')" class="flex items-baseline gap-2">
-          <span class="text-xl font-bold tracking-tight text-selera-600">Selera</span>
-          <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400">Super Admin</span>
+      <div class="relative flex items-center justify-center min-h-11">
+        <Link :href="route('superadmin.dashboard')" class="flex w-full justify-center px-10 lg:px-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-selera-200" aria-label="SELERA">
+          <img :src="asset('/images/selera-logo.svg')" alt="SELERA" class="w-3/4 h-auto" />
         </Link>
-        <button type="button" class="lg:hidden p-1 text-gray-400 hover:text-gray-600" aria-label="Tutup menu" @click="sidebarOpen = false">
+        <button type="button" class="lg:hidden absolute -right-2 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-xl text-ink-muted hover:bg-surface" aria-label="Tutup menu" @click="sidebarOpen = false">
           <XMarkIcon class="w-5 h-5" />
         </button>
       </div>
 
-      <nav class="flex-1 px-3 py-4 space-y-1">
+      <nav class="flex-1 mt-8 space-y-1 overflow-y-auto">
         <Link
           v-for="item in menu"
           :key="item.route"
           :href="route(item.route)"
           :aria-current="item.active ? 'page' : undefined"
           :class="[
-            'relative flex items-center gap-3 pl-4 pr-3 py-2 rounded-lg text-sm font-medium transition-colors',
-            item.active ? 'bg-selera-50 text-selera-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+            'h-11 flex items-center gap-3 px-3 rounded-xl font-display text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-selera-200',
+            item.active ? 'bg-selera-50 text-selera-600 font-bold' : 'text-ink font-semibold hover:bg-surface',
           ]"
         >
-          <span v-if="item.active" class="absolute left-0 inset-y-1.5 w-1 rounded-r bg-selera-500" />
-          <component :is="item.icon" class="w-5 h-5 shrink-0" />
+          <component :is="item.icon" :class="['w-5 h-5 shrink-0', !item.active && 'text-ink-muted']" />
           {{ item.label }}
         </Link>
       </nav>
 
-      <div class="border-t border-gray-100 p-4">
-        <p class="text-sm font-medium text-gray-900 truncate">{{ user?.name }}</p>
-        <p class="text-xs text-gray-500 truncate">{{ user?.email }}</p>
-        <button
-          type="button"
-          class="mt-3 w-full flex items-center justify-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
-          @click="logout"
-        >
-          <ArrowLeftEndOnRectangleIcon class="w-4 h-4" />
-          Keluar
-        </button>
-      </div>
+      <p class="border-t border-line pt-4 px-3 text-xs text-ink-muted truncate">Versi {{ page.props.appVersion }}</p>
     </aside>
 
     <div class="flex-1 min-w-0 flex flex-col">
       <!-- Topbar -->
-      <header class="sticky top-0 z-20 bg-white border-b border-gray-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-4">
-          <button type="button" class="lg:hidden p-1 -ml-1 text-gray-500 hover:text-gray-700" aria-label="Buka menu" @click="sidebarOpen = true">
-            <Bars3Icon class="w-6 h-6" />
-          </button>
+      <header class="sticky top-0 z-20 bg-white border-b border-line px-4 lg:px-8 py-4 flex items-center gap-3">
+        <button type="button" class="lg:hidden w-11 h-11 shrink-0 -ml-2 flex items-center justify-center rounded-xl text-ink hover:bg-surface" aria-label="Buka menu" @click="sidebarOpen = true">
+          <Bars3Icon class="w-6 h-6" />
+        </button>
 
-          <div class="min-w-0 flex-1">
-            <nav v-if="breadcrumbs.length" aria-label="Breadcrumb" class="text-xs text-gray-500 truncate">
-              <template v-for="(crumb, index) in breadcrumbs" :key="index">
-                <span v-if="index > 0" class="mx-1.5 text-gray-300">/</span>
-                <Link v-if="crumb.href" :href="crumb.href" class="hover:text-selera-600">{{ crumb.label }}</Link>
-                <span v-else class="text-gray-700">{{ crumb.label }}</span>
-              </template>
-            </nav>
-            <h1 class="text-lg font-semibold text-gray-900 truncate">{{ title }}</h1>
+        <nav aria-label="Breadcrumb" class="min-w-0 flex-1 text-[13px] text-ink-muted truncate">
+          <template v-for="(crumb, index) in breadcrumbs" :key="index">
+            <span v-if="index > 0" class="mx-1.5" aria-hidden="true">/</span>
+            <Link v-if="crumb.href" :href="crumb.href" class="hover:text-selera-600">{{ crumb.label }}</Link>
+            <span v-else aria-current="page">{{ crumb.label }}</span>
+          </template>
+        </nav>
+
+        <form role="search" class="w-full max-w-[380px] min-w-0" @submit.prevent="search">
+          <label for="topbar-search" class="sr-only">Cari restoran</label>
+          <div class="relative">
+            <MagnifyingGlassIcon class="w-5 h-5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              id="topbar-search"
+              v-model="query"
+              type="search"
+              placeholder="Cari restoran"
+              class="w-full h-11 pl-10 pr-3 text-sm rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-selera-200"
+            />
           </div>
+        </form>
 
-          <form role="search" class="hidden sm:block w-64 xl:w-80" @submit.prevent="search">
-            <label for="topbar-search" class="sr-only">Cari restoran</label>
-            <div class="relative">
-              <MagnifyingGlassIcon class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                id="topbar-search"
-                v-model="query"
-                type="search"
-                placeholder="Cari restoran (nama / slug)"
-                class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-200 bg-surface focus:bg-white focus:outline-none focus:ring-2 focus:ring-selera-200 focus:border-selera-300"
-              />
-            </div>
-          </form>
+        <div class="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            class="h-11 min-w-11 flex items-center justify-center gap-1.5 rounded-xl px-3 font-display text-sm font-bold text-ink hover:bg-selera-50 hover:text-selera-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-selera-200"
+            aria-label="Keluar"
+            @click="confirmingLogout = true"
+          >
+            <ArrowLeftEndOnRectangleIcon class="w-5 h-5" />
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
         </div>
       </header>
 
       <main class="flex-1">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="w-full p-4 sm:p-8 flex flex-col gap-6">
           <slot />
         </div>
       </main>
     </div>
+
+    <ConfirmDialog :open="confirmingLogout" title="Keluar dari akun?" confirm-label="Ya, keluar" @cancel="confirmingLogout = false" @confirm="logout">
+      Kamu akan keluar dari panel super admin.
+    </ConfirmDialog>
 
     <!-- Flash messages -->
     <div class="fixed top-4 right-4 z-50 space-y-2 w-full max-w-sm pointer-events-none" aria-live="polite">
@@ -102,12 +100,12 @@
         :key="toast.id"
         :class="[
           'pointer-events-auto flex items-start gap-3 rounded-xl border bg-white px-4 py-3 shadow-lg text-sm',
-          toast.type === 'success' ? 'border-green-200' : 'border-selera-200',
+          toast.type === 'success' ? 'border-ok-bg' : 'border-selera-200',
         ]"
       >
-        <CheckCircleIcon v-if="toast.type === 'success'" class="w-5 h-5 text-green-600 shrink-0" />
-        <ExclamationCircleIcon v-else class="w-5 h-5 text-selera-600 shrink-0" />
-        <p class="flex-1 text-gray-700">{{ toast.message }}</p>
+        <CheckCircleIcon v-if="toast.type === 'success'" class="w-5 h-5 text-ok shrink-0" />
+        <ExclamationCircleIcon v-else class="w-5 h-5 text-bad shrink-0" />
+        <p class="flex-1">{{ toast.message }}</p>
         <button type="button" class="text-gray-400 hover:text-gray-600" aria-label="Tutup" @click="dismiss(toast.id)">
           <XMarkIcon class="w-4 h-4" />
         </button>
@@ -120,6 +118,9 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
+import '@fontsource-variable/inter'
+import { asset } from '@/utils/asset'
+import ConfirmDialog from '@/Components/SuperAdmin/ConfirmDialog.vue'
 import {
   ArrowLeftEndOnRectangleIcon,
   Bars3Icon,
@@ -140,11 +141,21 @@ defineProps({
 const page = usePage()
 const user = computed(() => page.props.auth?.user)
 const sidebarOpen = ref(false)
+const confirmingLogout = ref(false)
 
-const menu = computed(() => [
-  { label: 'Dashboard', route: 'superadmin.dashboard', icon: Squares2X2Icon, active: route().current('superadmin.dashboard') },
-  { label: 'Site Management', route: 'superadmin.restaurants.index', icon: BuildingStorefrontIcon, active: route().current('superadmin.restaurants.*') },
-])
+// Read from the Inertia page: route().current() keeps the URL of the first full load.
+const pathOf = (url) => new URL(url, window.location.origin).pathname.replace(/\/+$/, '')
+
+const menu = computed(() => {
+  const current = pathOf(page.url)
+  const dashboard = pathOf(route('superadmin.dashboard'))
+  const restaurants = pathOf(route('superadmin.restaurants.index'))
+
+  return [
+    { label: 'Dashboard', route: 'superadmin.dashboard', icon: Squares2X2Icon, active: current === dashboard },
+    { label: 'Site Management', route: 'superadmin.restaurants.index', icon: BuildingStorefrontIcon, active: current === restaurants || current.startsWith(`${restaurants}/`) },
+  ]
+})
 
 // ── Search: always lands on Site Management ───────────────────────────────────
 const query = ref(new URL(page.url, window.location.origin).searchParams.get('q') ?? '')

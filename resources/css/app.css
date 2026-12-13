@@ -26,14 +26,33 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Warna statis platform Selera.
-       Tombol utama platform: bg-selera-600 hover:bg-selera-700 text-white */
-    --color-selera-50: #FEF1F0;
-    --color-selera-100: #FDDCDA;
-    --color-selera-200: #FBB8B5;
-    --color-selera-300: #F8918D;
-    --color-selera-500: #F5514F;
-    --color-selera-600: #D63A38;
-    --color-selera-700: #B02E2C;
-    --color-surface: #F5F4F2;
+    /* Warna statis platform SELERA (panel super admin, login, landing).
+       Tombol utama: bg-selera-600 hover:bg-selera-700 text-white.
+       Teks kecil berwarna pakai selera-600 atau lebih gelap; 300/400/500 hanya untuk grafik dan dekorasi. */
+    --color-selera-50: #FDECEC;
+    --color-selera-100: #F8D7D6;
+    --color-selera-200: #F3B3B2;
+    --color-selera-300: #F08A87;
+    --color-selera-400: #E5625F;
+    --color-selera-500: #D63A38;
+    --color-selera-600: #BD0100;
+    --color-selera-700: #9A0100;
+
+    --color-surface: #F7F7F8;
+    --color-ink: #1A1A1A;
+    --color-ink-muted: #6B6B6B;
+    --color-line: #ECECEE;
+    --color-ok: #1E874B;
+    --color-ok-bg: #E6F4EC;
+    --color-warn: #92400E;
+    --color-warn-bg: #FEF3C7;
+    --color-bad: #B42318;
+    --color-bad-bg: #FDECEC;
+
+    --shadow-card: 0 2px 12px rgba(26, 26, 26, 0.06);
+    --shadow-cta: 0 6px 16px rgba(189, 1, 0, 0.28);
+
+    /* Font halaman platform; file fontnya di-import oleh layout platform saja. */
+    --font-display: "Inter Variable", "Inter", system-ui, sans-serif;
+    --font-platform: "Inter Variable", "Inter", system-ui, sans-serif;
 }

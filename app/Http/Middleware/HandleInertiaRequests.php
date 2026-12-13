@@ -57,6 +57,10 @@ class HandleInertiaRequests extends Middleware
                 // Super admin: a reset owner password, shown once.
                 'new_password' => fn() => $request->session()->get('new_password'),
             ],
+            // Release version, shown in the super admin sidebar only.
+            'appVersion' => fn() => $request->user()?->isSuperAdmin()
+                ? (config('app.version') ?: '-')
+                : null,
             // Full cart shared globally so Order/Index can react to add/remove
             // without a separate cart-page navigation.
             'cart'      => $cart,
