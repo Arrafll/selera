@@ -13,7 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     // Registers POST /broadcasting/auth and loads the channel rules.
     ->withBroadcasting(__DIR__ . '/../routes/channels.php', ['middleware' => ['web']])
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->trustProxies(['*']);
+        // Must be the string '*': inside an array it is read as an IP and matches nothing.
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [
             \App\Http\Middleware\ResolveRestaurant::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
