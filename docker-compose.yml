@@ -7,7 +7,7 @@ services:
       target: nginx-stage
       args:
         VITE_APP_BASE: ${VITE_APP_BASE:-/build/}
-    container_name: bakmi_nginx
+    container_name: selera_nginx
     restart: unless-stopped
     ports:
       - "127.0.0.1:8000:80"     # Host Nginx proxies to this port
@@ -16,7 +16,7 @@ services:
     depends_on:
       - app
     networks:
-      - bakmi
+      - selera
 
   app:
     build:
@@ -25,7 +25,7 @@ services:
       target: app
       args:
         APP_VERSION: ${APP_VERSION:-dev}
-    container_name: bakmi_app
+    container_name: selera_app
     restart: unless-stopped
     env_file: .env
     volumes:
@@ -38,15 +38,15 @@ services:
       db:
         condition: service_healthy
     networks:
-      - bakmi
+      - selera
 
   db:
     image: mysql:8.0
-    container_name: bakmi_db
+    container_name: selera_db
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${DB_DATABASE:-bakmi}
-      MYSQL_USER: ${DB_USERNAME:-bakmi}
+      MYSQL_DATABASE: ${DB_DATABASE:-selera}
+      MYSQL_USER: ${DB_USERNAME:-selera}
       MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
     volumes:
@@ -57,7 +57,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - bakmi
+      - selera
 
 volumes:
   db_data:
@@ -65,5 +65,5 @@ volumes:
   cache_data:
 
 networks:
-  bakmi:
+  selera:
     driver: bridge
