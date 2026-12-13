@@ -1,5 +1,5 @@
 <template>
-  <form @submit.prevent="submit" :class="[platform ? 'bg-white rounded-2xl shadow-card p-6 w-full' : 'bg-white rounded-2xl shadow-sm p-6 max-w-xl', 'space-y-4']">
+  <form @submit.prevent="submit" :class="[platform ? 'bg-white rounded-2xl shadow-card p-6 w-full' : 'bg-white rounded-2xl shadow-sm p-6 w-full h-full', 'space-y-4']">
     <h2 :class="platform ? 'font-display text-xl font-extrabold text-ink' : 'text-sm font-semibold text-gray-800'">Branding</h2>
 
     <div>

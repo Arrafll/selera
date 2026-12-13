@@ -7,6 +7,7 @@ use App\Models\Restaurant;
 use App\Models\Scopes\RestaurantScope;
 use App\Models\User;
 use App\Services\BrandingService;
+use App\Services\ChatbotUsageService;
 use App\Support\Branding;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,12 @@ class RestaurantController extends Controller
     /** Sort key in the URL => column or withCount alias. */
     private const SORTS = ['name' => 'name', 'menus' => 'menus_count', 'tables' => 'tables_count', 'created_at' => 'created_at'];
 
-    public function __construct(private BrandingService $branding) {}
+    private const TABS = ['info', 'owner', 'branding', 'chatbot'];
+
+    public function __construct(
+        private BrandingService $branding,
+        private ChatbotUsageService $chatbotUsage,
+    ) {}
 
     /** Unknown or malformed query values fall back to the default. */
     public function index(Request $request)
@@ -144,7 +150,19 @@ class RestaurantController extends Controller
             ],
             'owner' => $owner?->only('id', 'name', 'email'),
             'brandingSettings' => $this->branding->settings($restaurant),
-            'tab' => in_array($request->query('tab'), ['info', 'owner', 'branding'], true) ? $request->query('tab') : 'info',
+            // Totals only: customers' questions are never shown here.
+            'chatbot' => [
+                'enabled' => $restaurant->chatbot_enabled,
+                'label' => $restaurant->chatbot_label,
+                'daily_quota' => $restaurant->chatbot_daily_quota,
+                'usage' => $this->chatbotUsage->forPlatform($restaurant),
+                'usage_days' => ChatbotUsageService::DAYS,
+                'prices' => [
+                    'input_per_million' => ChatbotUsageService::USD_PER_MILLION_INPUT,
+                    'output_per_million' => ChatbotUsageService::USD_PER_MILLION_OUTPUT,
+                ],
+            ],
+            'tab' => in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'info',
         ]);
     }
 
@@ -183,6 +201,17 @@ class RestaurantController extends Controller
         $state = $restaurant->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
         return back()->with('success', "Restoran \"{$restaurant->name}\" {$state}.");
+    }
+
+    public function updateChatbot(Request $request, Restaurant $restaurant)
+    {
+        $data = $request->validate([
+            'chatbot_daily_quota' => ['required', 'integer', 'min:0', 'max:100000'],
+        ]);
+
+        $restaurant->update($data);
+
+        return back()->with('success', 'Kuota asisten berhasil diperbarui.');
     }
 
     /** Fields of the "Info" section, shared by the create form and the detail page. */

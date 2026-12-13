@@ -29,5 +29,7 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="OPENAI_API_KEY" value=""/>
+        <env name="CHATBOT_GLOBAL_ENABLED" value="false"/>
     </php>
 </phpunit>

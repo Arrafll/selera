@@ -51,6 +51,13 @@
       </button>
     </div>
 
+    <!-- ── Chat assistant (only when the restaurant has it switched on) ──── -->
+    <ChatbotWidget
+      v-if="page.props.chatbot?.enabled"
+      :table-session-id="table.sessionId"
+      :raised="cartCount > 0"
+    />
+
     <!-- ── Cart Drawer ───────────────────────────────────────────────────── -->
     <Transition name="slide">
       <div
@@ -242,6 +249,7 @@ import {route} from 'ziggy-js'
 import { ShoppingCartIcon, XMarkIcon, ClipboardDocumentCheckIcon } from '@heroicons/vue/24/outline'
 import MenuCard from '@/Components/MenuCard.vue'
 import RecommendedMenuSection from '@/Components/RecommendedMenuSection.vue'
+import ChatbotWidget from '@/Components/Chatbot/ChatbotWidget.vue'
 import { asset } from '@/utils/asset'
 
 

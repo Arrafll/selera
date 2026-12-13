@@ -6,22 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Services\BrandingService;
 use App\Support\CurrentRestaurant;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
-/** The owner's own branding. No id in the URL: it is always the active tenant. */
+/**
+ * Saves the owner's own branding; the form lives on the settings page
+ * (SettingsController). No id in the URL: it is always the active tenant.
+ */
 class BrandingController extends Controller
 {
     public function __construct(
         private BrandingService $branding,
         private CurrentRestaurant $current,
     ) {}
-
-    public function edit()
-    {
-        return Inertia::render('Admin/Branding', [
-            'brandingSettings' => $this->branding->settings($this->current->get()),
-        ]);
-    }
 
     public function update(Request $request)
     {

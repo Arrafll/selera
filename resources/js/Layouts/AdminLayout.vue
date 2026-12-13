@@ -75,16 +75,41 @@
                 </button>
                 <h1 class="text-lg font-semibold text-gray-800 flex-1">{{ title }}</h1>
 
-                <!-- User & Logout -->
-                <div class="flex items-center gap-3">
-                    <span class="text-sm text-gray-500 hidden sm:block">{{ user.name }}</span>
-                    <form @submit.prevent="logout">
-                        <button type="submit"
-                            class="flex items-center gap-1.5 text-sm text-gray-600 hover:text-red-600 font-medium px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors">
-                            <ArrowLeftEndOnRectangleIcon class="w-4 h-4" />
-                            <span class="hidden sm:inline">Keluar</span>
-                        </button>
-                    </form>
+                <!-- Account menu: settings and logout -->
+                <div ref="accountRef" class="relative" @keydown.esc="closeAccount(true)">
+                    <button ref="accountButtonRef" type="button"
+                        class="flex items-center gap-2 text-sm text-gray-700 font-medium pl-2 pr-2.5 py-1.5 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                        aria-haspopup="menu" :aria-expanded="accountOpen" @click="accountOpen = !accountOpen">
+                        <span class="w-8 h-8 rounded-full bg-brand-100 text-brand-800 flex items-center justify-center font-semibold flex-shrink-0">
+                            {{ initial }}
+                        </span>
+                        <span class="hidden sm:block max-w-[12rem] truncate">{{ user.name }}</span>
+                        <ChevronDownIcon :class="['w-4 h-4 text-gray-400 transition-transform', accountOpen ? 'rotate-180' : '']" />
+                    </button>
+
+                    <Transition name="account-menu">
+                        <div v-if="accountOpen" role="menu"
+                            class="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-30">
+                            <div class="px-4 py-2 border-b border-gray-100 sm:hidden">
+                                <p class="text-sm font-semibold text-gray-800 truncate">{{ user.name }}</p>
+                            </div>
+                            <Link :href="route('admin.settings.edit')" role="menuitem"
+                                :class="[
+                                    'flex items-center gap-2 px-4 py-2 text-sm transition-colors',
+                                    isActive('admin.settings.edit') ? 'bg-brand-50 text-brand-800 font-medium' : 'text-gray-700 hover:bg-gray-50',
+                                ]"
+                                @click="closeAccount()">
+                                <Cog6ToothIcon class="w-4 h-4" />
+                                Pengaturan
+                            </Link>
+                            <button type="button" role="menuitem"
+                                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-600 transition-colors"
+                                @click="closeAccount(); logout()">
+                                <ArrowLeftEndOnRectangleIcon class="w-4 h-4" />
+                                Keluar
+                            </button>
+                        </div>
+                    </Transition>
                 </div>
             </header>
 
@@ -106,8 +131,7 @@ import { Link, router, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import { computed } from 'vue'
 import { Head } from '@inertiajs/vue3'
-import { SwatchIcon } from '@heroicons/vue/24/outline'
-import { HomeIcon, ClipboardDocumentListIcon, TicketIcon, QrCodeIcon, TagIcon, ArrowLeftEndOnRectangleIcon, SparklesIcon, ChevronDownIcon, DocumentChartBarIcon } from '@heroicons/vue/24/outline'
+import { HomeIcon, ClipboardDocumentListIcon, TicketIcon, QrCodeIcon, TagIcon, ArrowLeftEndOnRectangleIcon, Cog6ToothIcon, SparklesIcon, ChevronDownIcon, DocumentChartBarIcon } from '@heroicons/vue/24/outline'
 import OrderNotification from '@/Components/OrderNotification.vue'
 import Pusher from 'pusher-js'
 import axios from 'axios'
@@ -129,6 +153,21 @@ const restaurantId = page.props.auth?.user?.restaurant_id
 const channelName = `private-restaurant.${restaurantId}.orders`
 
 const sidebarOpen = ref(false)
+
+// ── Account menu (top right) ──────────────────────────────────────────────────
+const accountOpen = ref(false)
+const accountRef = ref(null)
+const accountButtonRef = ref(null)
+const initial = computed(() => (user.name || 'A').trim().charAt(0).toUpperCase())
+
+function closeAccount(returnFocus = false) {
+    accountOpen.value = false
+    if (returnFocus) accountButtonRef.value?.focus()
+}
+
+function onDocumentClick(event) {
+    if (accountOpen.value && !accountRef.value?.contains(event.target)) closeAccount()
+}
 const orderNotification = ref(null)
 let pusher = null
 let channel = null
@@ -205,9 +244,11 @@ function initPusher() {
 
 onMounted(() => {
     initPusher()
+    document.addEventListener('click', onDocumentClick)
 })
 
 onUnmounted(() => {
+    document.removeEventListener('click', onDocumentClick)
     if (channel) {
         channel.unbind('new-order')
         pusher.unsubscribe(channelName)
@@ -238,11 +279,6 @@ const menus = [
         label: 'Data Menu',
         icon: ClipboardDocumentListIcon,
         route: 'admin.menus.index',
-    },
-    {
-        label: 'Branding',
-        icon: SwatchIcon,
-        route: 'admin.branding.edit',
     },
     {
         label: 'Voucher Promo',
@@ -295,3 +331,15 @@ function toggleGroup(label) {
 }
 
 </script>
+
+<style scoped>
+.account-menu-enter-active,
+.account-menu-leave-active {
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.account-menu-enter-from,
+.account-menu-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+</style>

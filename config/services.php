@@ -46,4 +46,16 @@ return [
         ],
     ],
 
+    // Customer "Asisten" chatbot. Off unless CHATBOT_GLOBAL_ENABLED is set,
+    // and then only for restaurants with chatbot_enabled.
+    'chatbot' => [
+        'provider' => env('CHATBOT_PROVIDER', 'openai'),
+        'model' => env('CHATBOT_MODEL', 'gpt-6-luna'),
+        'global_enabled' => (bool) env('CHATBOT_GLOBAL_ENABLED', false),
+    ],
+
+    'openai' => [
+        'key' => env('OPENAI_API_KEY'),
+    ],
+
 ];

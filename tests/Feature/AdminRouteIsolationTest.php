@@ -67,8 +67,10 @@ class AdminRouteIsolationTest extends TestCase
         'admin.tables.store',
     ];
 
-    /** Settings of the active restaurant itself; see BrandingTest. */
-    private const OWN_SETTINGS_ROUTES = ['admin.branding.edit', 'admin.branding.update'];
+    /** Settings of the active restaurant itself; see BrandingTest and ChatbotSettingsTest. */
+    private const OWN_SETTINGS_ROUTES = [
+        'admin.settings.edit', 'admin.branding.update', 'admin.chatbot.update', 'admin.branding.legacy',
+    ];
 
     private const AUTH_ROUTES = ['admin.login', 'admin.login.post', 'admin.logout'];
 

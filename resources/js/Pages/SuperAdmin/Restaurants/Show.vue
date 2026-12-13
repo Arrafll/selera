@@ -156,6 +156,45 @@
       :action="route('superadmin.restaurants.branding', record.id)"
     />
 
+    <!-- d. Chatbot: quota and usage totals (never the customers' questions) -->
+    <div v-else-if="tab === 'chatbot'" class="w-full space-y-6">
+      <StatGroup>
+        <StatItem
+          :label="`Pesan ${chatbot.usage_days} hari terakhir`"
+          :value="number(chatbot.usage.messages)"
+        />
+        <StatItem
+          label="Total token"
+          :value="number(chatbot.usage.total_tokens)"
+          :sublabel="`${number(chatbot.usage.input_tokens)} input · ${number(chatbot.usage.output_tokens)} output`"
+        />
+        <StatItem
+          label="Estimasi biaya"
+          :value="usd(chatbot.usage.cost_usd)"
+          :sublabel="`$${chatbot.prices.input_per_million}/1 jt input · $${chatbot.prices.output_per_million}/1 jt output`"
+          emphasis
+        />
+        <StatItem
+          label="Status di restoran"
+          :value="chatbot.enabled ? 'Aktif' : 'Nonaktif'"
+          :sublabel="`Label tombol: ${chatbot.label}`"
+        />
+      </StatGroup>
+
+      <form @submit.prevent="saveChatbot">
+        <Panel title="Kuota harian" subtitle="Batas pertanyaan per hari untuk semua meja restoran ini. Owner hanya bisa melihatnya.">
+          <Field id="chatbot_daily_quota" label="Pertanyaan per hari" :error="chatbotForm.errors.chatbot_daily_quota" hint="0 berarti asisten tidak menjawab sama sekali.">
+            <input id="chatbot_daily_quota" v-model.number="chatbotForm.chatbot_daily_quota" type="number" min="0" max="100000" step="1" required :class="inputClass" />
+          </Field>
+          <div class="mt-5 flex justify-end">
+            <Button type="submit" :disabled="chatbotForm.processing || !chatbotForm.isDirty">
+              {{ chatbotForm.processing ? 'Menyimpan...' : 'Simpan kuota' }}
+            </Button>
+          </div>
+        </Panel>
+      </form>
+    </div>
+
     <!-- Confirmations -->
     <ConfirmDialog :open="confirming === 'reset'" title="Reset password owner?" confirm-label="Reset password" danger :processing="busy" @cancel="confirming = null" @confirm="resetPassword">
       Password {{ owner?.email }} diganti dengan password acak baru. Owner harus memakai password baru itu untuk masuk.
@@ -183,12 +222,15 @@ import Field from '@/Components/SuperAdmin/Field.vue'
 import Badge from '@/Components/SuperAdmin/Badge.vue'
 import ConfirmDialog from '@/Components/SuperAdmin/ConfirmDialog.vue'
 import BrandingForm from '@/Components/BrandingForm.vue'
+import StatGroup from '@/Components/SuperAdmin/StatGroup.vue'
+import StatItem from '@/Components/SuperAdmin/StatItem.vue'
 import { inputClass } from '@/Components/SuperAdmin/form'
 
 const props = defineProps({
   record: { type: Object, required: true },
   owner: { type: Object, default: null },
   brandingSettings: { type: Object, required: true },
+  chatbot: { type: Object, required: true },
   tab: { type: String, default: 'info' },
 })
 
@@ -196,6 +238,7 @@ const tabs = [
   { key: 'info', label: 'Info' },
   { key: 'owner', label: 'Akun owner' },
   { key: 'branding', label: 'Branding' },
+  { key: 'chatbot', label: 'Asisten' },
 ]
 
 // ── Info ──────────────────────────────────────────────────────────────────────
@@ -263,6 +306,21 @@ async function copyPassword() {
   copied.value = true
   setTimeout(() => (copied.value = false), 2000)
 }
+
+// ── Chatbot ───────────────────────────────────────────────────────────────────
+const chatbotForm = useForm({
+  chatbot_daily_quota: props.chatbot.daily_quota,
+})
+
+function saveChatbot() {
+  chatbotForm.put(route('superadmin.restaurants.chatbot', props.record.id), {
+    preserveScroll: true,
+    onSuccess: () => chatbotForm.defaults(),
+  })
+}
+
+const number = (n) => new Intl.NumberFormat('id-ID').format(n ?? 0)
+const usd = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(n ?? 0)
 
 // ── Confirmed actions ─────────────────────────────────────────────────────────
 const confirming = ref(null)

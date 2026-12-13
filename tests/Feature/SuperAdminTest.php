@@ -60,6 +60,7 @@ class SuperAdminTest extends TestCase
             'superadmin.restaurants.update' => ['put', "/superadmin/restaurants/{$id}", ['name' => 'Ubah', 'slug' => 'ubah']],
             'superadmin.restaurants.branding' => ['put', "/superadmin/restaurants/{$id}/branding", ['primary_color' => '#1d4ed8']],
             'superadmin.restaurants.status' => ['patch', "/superadmin/restaurants/{$id}/status", ['is_active' => false]],
+            'superadmin.restaurants.chatbot' => ['put', "/superadmin/restaurants/{$id}/chatbot", ['chatbot_daily_quota' => 5]],
             'superadmin.restaurants.owner.update' => ['put', "/superadmin/restaurants/{$id}/owner", ['name' => 'Ubah', 'email' => 'ubah@example.com']],
             'superadmin.restaurants.owner.reset-password' => ['post', "/superadmin/restaurants/{$id}/owner/reset-password", []],
         ];
@@ -83,7 +84,7 @@ class SuperAdminTest extends TestCase
     private function assertNothingChanged(): void
     {
         $this->assertDatabaseCount('restaurants', 1);
-        $this->assertDatabaseHas('restaurants', ['name' => 'Resto A', 'is_active' => true]);
+        $this->assertDatabaseHas('restaurants', ['name' => 'Resto A', 'is_active' => true, 'chatbot_daily_quota' => 300]);
     }
 
     // ── Access per role ──────────────────────────────────────────────────────

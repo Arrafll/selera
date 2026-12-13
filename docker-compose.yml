@@ -29,7 +29,7 @@ services:
     restart: unless-stopped
     env_file: .env
     volumes:
-      - /opt/bakmi/.env:/var/www/html/.env
+      - ./.env:/var/www/html/.env
       - storage_data:/var/www/html/storage
       - cache_data:/var/www/html/bootstrap/cache
     expose:

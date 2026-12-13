@@ -40,6 +40,9 @@ RUN docker-php-ext-install \
     gd \
     opcache
 
+# Upload limits, matching client_max_body_size in docker/nginx.conf
+RUN printf "upload_max_filesize=10M\npost_max_size=12M\n" > /usr/local/etc/php/conf.d/uploads.ini
+
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

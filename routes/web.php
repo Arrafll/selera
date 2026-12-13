@@ -1,15 +1,18 @@
 <?php
 
 use App\Http\Controllers\Admin\BrandingController;
+use App\Http\Controllers\Admin\ChatbotSettingsController;
 use App\Http\Controllers\Admin\CriteriaController;
 use App\Http\Controllers\Admin\MenuScoreController;
 use App\Http\Controllers\Admin\RecommendationController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewSubmissionController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\MenuReviewController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\RestaurantController;
@@ -72,6 +75,16 @@ Route::middleware('restaurant.open')->group(function () {
             ->whereUuid('order');
     });
 
+    // ── Chatbot "Asisten" ─────────────────────────────────────────────────────────
+    // Only with a table session; limited per table and per restaurant quota.
+    Route::post('/chatbot/message', [ChatbotController::class, 'send'])
+        ->name('chatbot.send')
+        ->middleware(['table.session', 'throttle:chatbot']);
+    // Only clears the session history: does not count against the chat quota.
+    Route::post('/chatbot/reset', [ChatbotController::class, 'reset'])
+        ->name('chatbot.reset')
+        ->middleware('table.session');
+
     // Voucher apply (customer-facing)
     Route::post('/voucher/apply', [VoucherController::class, 'apply'])
         ->name('voucher.apply')
@@ -96,6 +109,7 @@ Route::middleware(['admin.auth', 'superadmin'])->prefix('superadmin')->name('sup
         Route::put('/{restaurant}', [SuperAdminRestaurantController::class, 'update'])->name('update');
         Route::put('/{restaurant}/branding', [SuperAdminRestaurantController::class, 'updateBranding'])->name('branding');
         Route::patch('/{restaurant}/status', [SuperAdminRestaurantController::class, 'updateStatus'])->name('status');
+        Route::put('/{restaurant}/chatbot', [SuperAdminRestaurantController::class, 'updateChatbot'])->name('chatbot');
         Route::put('/{restaurant}/owner', [SuperAdminOwnerController::class, 'update'])->name('owner.update');
         Route::post('/{restaurant}/owner/reset-password', [SuperAdminOwnerController::class, 'resetPassword'])->name('owner.reset-password');
     });
@@ -111,9 +125,13 @@ Route::middleware('admin.auth')->prefix('admin')->name('admin.')->group(function
     Route::put('/orders/{order}/status', [AdminController::class, 'ordersUpdateStatus'])->name('orders.update-status');
     Route::get('/orders/{order}/print', [AdminController::class, 'ordersPrint'])->name('orders.print');
 
-    // Own restaurant's branding
-    Route::get('/branding', [BrandingController::class, 'edit'])->name('branding.edit');
+    // Own restaurant's settings page (branding + chat assistant), opened from
+    // the account menu at the top right. Each section saves on its own route.
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::put('/branding', [BrandingController::class, 'update'])->name('branding.update');
+    Route::put('/chatbot', [ChatbotSettingsController::class, 'update'])->name('chatbot.update');
+    // The page used to be /admin/branding: keep old links working.
+    Route::get('/branding', fn () => to_route('admin.settings.edit'))->name('branding.legacy');
 
     // Master Category
     Route::get('/categories', [AdminController::class, 'categoriesIndex'])->name('categories.index');

@@ -29,16 +29,24 @@ class Restaurant extends Model
         'meta_title',
         'hero_image_path',
         'is_active',
+        'chatbot_enabled',
+        'chatbot_label',
+        'chatbot_daily_quota',
     ];
 
     /** Mirrors the column default, so a just-created model has it too. */
     protected $attributes = [
         'primary_color' => Branding::DEFAULT_COLOR,
+        'chatbot_enabled' => false,
+        'chatbot_label' => 'Asisten',
+        'chatbot_daily_quota' => 300,
     ];
 
     protected $casts = [
         'opening_hours' => 'array',
         'is_active' => 'boolean',
+        'chatbot_enabled' => 'boolean',
+        'chatbot_daily_quota' => 'integer',
         'deactivated_at' => 'datetime',
         // Filled by scopeWithActivity() and RestaurantSetup::apply().
         'last_order_at' => 'datetime',

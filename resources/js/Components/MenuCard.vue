@@ -118,9 +118,8 @@
 
 <script setup>
 import { ref } from 'vue'
-import { router } from '@inertiajs/vue3'
-import { route } from 'ziggy-js'
 import { ShoppingCartIcon } from '@heroicons/vue/24/outline'
+import { useCart } from '@/composables/useCart'
 import { useFormat } from '@/composables/useFormat'
 import { asset } from '@/utils/asset'
 
@@ -140,6 +139,7 @@ const props = defineProps({
 })
 
 const { formatPrice } = useFormat()
+const { addToCart: postToCart } = useCart()
 
 const ordering = ref(false)
 const quantity = ref(1)
@@ -160,11 +160,7 @@ function cancel() {
 
 function addToCart() {
   adding.value = true
-  router.post(route('cart.add'), {
-    menu_id: props.item.id,
-    quantity: quantity.value,
-  }, {
-    preserveScroll: true,
+  postToCart(props.item.id, quantity.value, {
     onSuccess: () => {
       ordering.value = false
       quantity.value = 1

@@ -82,6 +82,9 @@ class HandleInertiaRequests extends Middleware
             'restaurant' => fn() => [
                 'branding' => Branding::for(app(CurrentRestaurant::class)->get()),
             ],
+            // Chat widget: customer pages with a table session only. Just the
+            // switch and the label; nothing about keys, model or quota.
+            'chatbot' => fn() => $this->chatbot($request),
             // Only the admin panel listens for events; customers get nothing.
             'pusher' => fn() => $request->user()?->isOwner()
                 ? [
@@ -89,6 +92,27 @@ class HandleInertiaRequests extends Middleware
                     'cluster' => config('broadcasting.connections.pusher.options.cluster'),
                 ]
                 : null,
+        ];
+    }
+
+    /** @return array{enabled: bool, label: string}|null */
+    private function chatbot(Request $request): ?array
+    {
+        $restaurant = app(CurrentRestaurant::class)->get();
+        $tableRestaurantId = $request->session()->get('table.restaurant_id');
+
+        if (
+            ! $restaurant
+            || ! $request->session()->has('table.session_id')
+            || (int) $tableRestaurantId !== $restaurant->id
+            || $request->is('admin', 'admin/*', 'superadmin', 'superadmin/*')
+        ) {
+            return null;
+        }
+
+        return [
+            'enabled' => (bool) config('services.chatbot.global_enabled') && $restaurant->chatbot_enabled,
+            'label' => $restaurant->chatbot_label ?: 'Asisten',
         ];
     }
 }
