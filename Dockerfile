@@ -8,8 +8,9 @@ RUN npm ci
 
 COPY . .
 
-ARG VITE_APP_BASE=/build/
-ENV VITE_APP_BASE=${VITE_APP_BASE}
+# VITE_APP_BASE is deliberately not set: vite.config.js already defaults the build
+# base to /build/, and utils/asset.js prefixes every image, sound and upload URL
+# with it, so setting it to /build/ here breaks them all.
 
 RUN npm run build
 

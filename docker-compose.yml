@@ -5,8 +5,6 @@ services:
       context: .
       dockerfile: Dockerfile
       target: nginx-stage
-      args:
-        VITE_APP_BASE: ${VITE_APP_BASE:-/build/}
     container_name: selera_nginx
     restart: unless-stopped
     ports:
