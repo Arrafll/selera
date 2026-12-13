@@ -59,7 +59,11 @@ COPY . .
 COPY --from=node-build /app/public/build ./public/build
 
 # Storage & cache directories
-RUN mkdir -p storage/framework/{sessions,views,cache} \
+# Listed one by one: /bin/sh on Alpine has no {a,b} brace expansion.
+RUN mkdir -p storage/framework/sessions \
+             storage/framework/views \
+             storage/framework/cache/data \
+             storage/app/public \
              storage/logs \
              bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
