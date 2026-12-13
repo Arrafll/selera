@@ -88,13 +88,6 @@
             </div>
           </div>
 
-          <div class="mt-16 rounded-2xl border-2 border-dashed border-gray-300 px-6 py-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-gray-200 text-gray-700 text-xs font-bold">Segera hadir</span>
-            <p>
-              <strong class="font-bold">Asisten</strong>
-              <span class="text-ink-muted"> · Pelanggan bisa bertanya soal menu langsung dari halaman pesan.</span>
-            </p>
-          </div>
         </div>
       </section>
 
@@ -182,6 +175,7 @@ import HeroVisual from './Landing/HeroVisual.vue'
 import CustomerVisual from './Landing/CustomerVisual.vue'
 import CashierVisual from './Landing/CashierVisual.vue'
 import OwnerVisual from './Landing/OwnerVisual.vue'
+import ChatbotVisual from './Landing/ChatbotVisual.vue'
 
 const props = defineProps({
   contactEmail: { type: String, default: null },
@@ -231,6 +225,17 @@ const features = [
       'Laporan penjualan harian, ekspor ke Excel',
     ],
     visual: OwnerVisual,
+  },
+  {
+    label: 'Asisten menu',
+    title: 'Bingung pilih menu? Pelanggan tinggal tanya.',
+    points: [
+      'Asisten menjawab pertanyaan soal menu langsung dari halaman pesan',
+      'Rekomendasi sesuai budget, jumlah orang, atau menu paling laris',
+      'Menu yang disarankan bisa langsung ditambahkan ke keranjang',
+      'Pemilik atur nama asisten dan pantau pemakaiannya',
+    ],
+    visual: ChatbotVisual,
   },
 ]
 
