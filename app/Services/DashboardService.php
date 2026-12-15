@@ -37,6 +37,7 @@ class DashboardService
             DB::raw('DATE(created_at) as order_date'),
             DB::raw('COUNT(*) as count')
         )
+            ->where('status', 'selesai')
             ->where('created_at', '>=', $startOfWeek)
             ->groupBy('order_date')
             ->get()

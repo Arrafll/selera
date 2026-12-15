@@ -17,8 +17,8 @@
             <!-- Weekly orders bar chart -->
             <div class="bg-white rounded-2xl shadow-sm p-6 flex flex-col">
                 <div class="flex items-center justify-between mb-5">
-                    <h2 class="text-base font-semibold text-gray-700">Pesanan 7 Hari Terakhir</h2>
-                    <span class="text-xs text-gray-400">Total {{ weeklyTotal }} pesanan</span>
+                    <h2 class="text-base font-semibold text-gray-700">Pesanan Selesai 7 Hari Terakhir</h2>
+                    <span class="text-xs text-gray-400">Total {{ weeklyTotal }} pesanan selesai</span>
                 </div>
                 <div class="flex-1 flex items-end gap-2 min-h-[220px]">
                     <div v-for="(d, i) in weeklyOrders" :key="i" class="flex-1 flex flex-col items-center justify-end gap-1 h-full">

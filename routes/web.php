@@ -168,6 +168,8 @@ Route::middleware('admin.auth')->prefix('admin')->name('admin.')->group(function
     // ── Reports ───────────────────────────────────────────────────────────────
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/data', [ReportController::class, 'data'])->name('reports.data');
+    Route::get('/reports/summary', [ReportController::class, 'summary'])->name('reports.summary');
+    Route::get('/reports/transactions', [ReportController::class, 'transactions'])->name('reports.transactions');
 
     // ── Table / QR management ─────────────────────────────────────────────────
     Route::prefix('tables')->name('tables.')->group(function () {

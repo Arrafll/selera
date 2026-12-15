@@ -49,12 +49,8 @@
                 </span>
               </td>
                 <td class="px-5 py-3 text-right space-x-2">
-                    <button @click="openEdit(menu)" class="py-2 px-3 border border-blue-300 text-blue-700 bg-blue-50 rounded-md text-sm font-medium hover:bg-blue-100 hover:border-blue-400 active:bg-blue-200 transition focus:outline-none focus:ring-2 focus:ring-blue-300">
-                        Edit
-                    </button>
-                    <button @click="confirmDelete(menu)" class="py-2 px-3 border border-red-300 text-red-600 bg-white rounded-md text-sm font-medium hover:bg-red-50 hover:border-red-400 active:bg-red-100 transition focus:outline-none focus:ring-2 focus:ring-red-300">
-                        Hapus
-                    </button>
+                    <ActionButton :icon="PencilSquareIcon" @click="openEdit(menu)">Edit</ActionButton>
+                    <ActionButton :icon="TrashIcon" variant="danger" @click="confirmDelete(menu)">Hapus</ActionButton>
                 </td>
 
             </tr>
@@ -190,6 +186,8 @@ import { ref, computed } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
+import ActionButton from '@/Components/ActionButton.vue'
+import { PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { useFormat } from '@/composables/useFormat'
 import { asset } from '@/utils/asset'
 

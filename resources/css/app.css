@@ -6,6 +6,26 @@
 @source "../**/*.js";
 @source "../**/*.vue";
 
+/* Tailwind 4 resets buttons to the default cursor; restore the hand on anything
+   clickable and mark disabled controls, so every button behaves the same. */
+@layer base {
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    summary,
+    select:not(:disabled),
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='file']:not(:disabled),
+    input[type='date']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+}
+
 /* Per-restaurant colours. The --brand-* values are printed by app.blade.php;
    "inline" makes the utilities read them at runtime. */
 @theme inline {

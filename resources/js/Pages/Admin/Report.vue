@@ -1,236 +1,266 @@
 <template>
     <AdminLayout title="Laporan">
-        <!-- Page header -->
-        <div class="flex items-center justify-between mb-6">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
                 <h2 class="text-xl font-bold text-gray-800">Laporan Penjualan</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Ekspor data pesanan selesai ke format Excel</p>
+                <p class="text-sm text-gray-500 mt-0.5">Statistik pesanan selesai pada periode terpilih</p>
             </div>
             <button
-                @click="openModal"
-                class="bg-brand-700 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2"
+                @click="doExport"
+                :disabled="exporting || !validRange"
+                class="bg-brand-700 hover:bg-brand-600 disabled:bg-brand-300 disabled:cursor-not-allowed text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2 self-start"
             >
                 <ArrowDownTrayIcon class="w-4 h-4" />
-                Export Excel
+                {{ exporting ? 'Memproses...' : 'Export Excel' }}
             </button>
         </div>
 
-        <!-- Info card -->
-        <div class="bg-white rounded-2xl shadow-sm p-6 text-center text-gray-400">
-            <DocumentChartBarIcon class="w-12 h-12 mx-auto mb-3 text-brand-200" />
-            <p class="text-sm">Klik tombol <span class="font-semibold text-brand-700">Export Excel</span> untuk mengunduh laporan pesanan selesai.</p>
-            <p class="text-xs mt-1">Anda dapat memfilter berdasarkan rentang tanggal sesuai kebutuhan.</p>
+        <!-- Period filter -->
+        <div class="bg-white rounded-2xl shadow-sm p-4 mb-5 flex flex-col lg:flex-row lg:items-center gap-3">
+            <div class="flex flex-wrap gap-2">
+                <button
+                    v-for="p in presets"
+                    :key="p.key"
+                    @click="applyPreset(p.key)"
+                    :class="[
+                        'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                        activePreset === p.key ? 'bg-brand-700 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200',
+                    ]"
+                >
+                    {{ p.label }}
+                </button>
+            </div>
+            <div class="flex items-center gap-2 lg:ml-auto">
+                <input v-model="range.start" @change="onCustomRange" type="date" :max="range.end || undefined"
+                    class="border border-gray-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <span class="text-gray-400 text-sm">s/d</span>
+                <input v-model="range.end" @change="onCustomRange" type="date" :min="range.start || undefined"
+                    class="border border-gray-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
         </div>
 
-        <!-- ── Export Modal ─────────────────────────────────────────────────── -->
-        <Teleport to="body">
-            <Transition
-                enter-active-class="transition duration-200 ease-out"
-                enter-from-class="opacity-0"
-                enter-to-class="opacity-100"
-                leave-active-class="transition duration-150 ease-in"
-                leave-from-class="opacity-100"
-                leave-to-class="opacity-0"
-            >
-                <div
-                    v-if="showModal"
-                    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
-                    @click.self="closeModal"
-                >
-                    <Transition
-                        enter-active-class="transition duration-200 ease-out"
-                        enter-from-class="opacity-0 scale-95"
-                        enter-to-class="opacity-100 scale-100"
-                        leave-active-class="transition duration-150 ease-in"
-                        leave-from-class="opacity-100 scale-100"
-                        leave-to-class="opacity-0 scale-95"
-                    >
-                        <div
-                            v-if="showModal"
-                            class="bg-white rounded-2xl shadow-xl w-full max-w-md"
-                        >
-                            <!-- Modal header -->
-                            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                                <div class="flex items-center gap-2">
-                                    <ArrowDownTrayIcon class="w-5 h-5 text-brand-700" />
-                                    <h3 class="font-semibold text-gray-800">Export Data Pesanan</h3>
-                                </div>
-                                <button @click="closeModal" class="p-1 rounded-lg hover:bg-gray-100 transition-colors">
-                                    <XMarkIcon class="w-5 h-5 text-gray-500" />
-                                </button>
-                            </div>
+        <p v-if="error" class="text-red-500 text-sm bg-red-50 rounded-lg px-3 py-2 mb-5">{{ error }}</p>
 
-                            <!-- Modal body -->
-                            <div class="px-6 py-5 space-y-4">
-                                <p class="text-sm text-gray-500">
-                                    Pilih rentang tanggal untuk mengekspor data pesanan yang telah <span class="font-medium text-green-600">selesai</span>.
-                                </p>
-
-                                <!-- Date range -->
-                                <div class="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label class="block text-xs font-medium text-gray-600 mb-1">Dari Tanggal</label>
-                                        <input
-                                            v-model="form.start_date"
-                                            type="date"
-                                            :max="form.end_date || undefined"
-                                            class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-                                        />
-                                        <p v-if="errors.start_date" class="text-red-500 text-xs mt-1">{{ errors.start_date }}</p>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-medium text-gray-600 mb-1">Sampai Tanggal</label>
-                                        <input
-                                            v-model="form.end_date"
-                                            type="date"
-                                            :min="form.start_date || undefined"
-                                            class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-                                        />
-                                        <p v-if="errors.end_date" class="text-red-500 text-xs mt-1">{{ errors.end_date }}</p>
-                                    </div>
-                                </div>
-
-                                <!-- Error message -->
-                                <p v-if="errors.general" class="text-red-500 text-sm bg-red-50 rounded-lg px-3 py-2">{{ errors.general }}</p>
-                            </div>
-
-                            <!-- Modal footer -->
-                            <div class="px-6 pb-5 flex gap-3 justify-end">
-                                <button
-                                    @click="closeModal"
-                                    class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
-                                    :disabled="loading"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    @click="doExport"
-                                    :disabled="loading || !form.start_date || !form.end_date"
-                                    class="px-5 py-2 text-sm font-semibold bg-brand-700 hover:bg-brand-600 disabled:bg-brand-300 disabled:cursor-not-allowed text-white rounded-xl transition-colors flex items-center gap-2"
-                                >
-                                    <svg v-if="loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                                    </svg>
-                                    <ArrowDownTrayIcon v-else class="w-4 h-4" />
-                                    {{ loading ? 'Memproses...' : 'Export' }}
-                                </button>
-                            </div>
-                        </div>
-                    </Transition>
+        <div :class="['transition-opacity', loading ? 'opacity-50' : '']">
+            <!-- Trend chart -->
+            <div class="bg-white rounded-2xl shadow-sm p-6 mb-5">
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="text-base font-semibold text-gray-700">
+                        Tren Pendapatan {{ summary.trend.granularity === 'month' ? 'per Bulan' : 'per Hari' }}
+                    </h3>
+                    <span class="text-xs text-gray-400">{{ summary.kpi.orders }} pesanan</span>
                 </div>
-            </Transition>
-        </Teleport>
+                <div v-if="summary.kpi.orders === 0" class="py-10 text-center text-gray-400 text-sm">
+                    Tidak ada pesanan selesai pada periode ini
+                </div>
+                <div v-else class="overflow-x-auto">
+                    <div class="flex items-end gap-1.5 h-56" :style="{ minWidth: summary.trend.points.length * 28 + 'px' }">
+                        <div v-for="(p, i) in summary.trend.points" :key="i"
+                            class="flex-1 flex flex-col items-center justify-end h-full group relative"
+                            :title="`${p.label}: ${formatPrice(p.revenue)} (${p.orders} pesanan)`">
+                            <div class="w-full bg-brand-500 group-hover:bg-brand-700 rounded-t-md transition-colors"
+                                :style="{ height: barHeight(p.revenue, maxRevenue) + '%' }" />
+                            <span class="text-[10px] text-gray-400 mt-1 whitespace-nowrap">{{ labelFor(i, p.label) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions table -->
+        <div class="bg-white rounded-2xl shadow-sm p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <h3 class="text-base font-semibold text-gray-700">Detail Transaksi</h3>
+                <input v-model="search" @input="onSearch" type="search" placeholder="Cari nama, telepon, atau ID..."
+                    class="border border-gray-200 rounded-xl px-3 py-1.5 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-gray-500 border-b border-gray-100">
+                            <th class="py-2 pr-4 font-medium">ID</th>
+                            <th class="py-2 pr-4 font-medium">Pelanggan</th>
+                            <th class="py-2 pr-4 font-medium">Meja</th>
+                            <th class="py-2 pr-4 font-medium">Item</th>
+                            <th class="py-2 pr-4 font-medium">Voucher</th>
+                            <th class="py-2 pr-4 font-medium text-right">Total</th>
+                            <th class="py-2 font-medium">Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-if="tx.data.length === 0">
+                            <td colspan="7" class="py-8 text-center text-gray-400">Tidak ada transaksi</td>
+                        </tr>
+                        <tr v-for="o in tx.data" :key="o.id" class="border-b border-gray-50 align-top">
+                            <td class="py-2 pr-4 text-gray-500">#{{ o.id }}</td>
+                            <td class="py-2 pr-4">
+                                <div class="font-medium text-gray-700">{{ o.customer_name }}</div>
+                                <div class="text-xs text-gray-400">{{ o.customer_phone }}</div>
+                            </td>
+                            <td class="py-2 pr-4">{{ o.table }}</td>
+                            <td class="py-2 pr-4 max-w-xs text-gray-600">{{ o.items }}</td>
+                            <td class="py-2 pr-4">{{ o.voucher_code }}</td>
+                            <td class="py-2 pr-4 text-right font-semibold whitespace-nowrap">{{ formatPrice(o.total_price) }}</td>
+                            <td class="py-2 text-gray-500 whitespace-nowrap">{{ o.created_at }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="flex items-center justify-between mt-4 text-sm text-gray-500">
+                <span>{{ tx.total }} transaksi</span>
+                <div class="flex items-center gap-2">
+                    <button @click="loadTransactions(tx.current_page - 1)" :disabled="tx.current_page <= 1"
+                        class="px-3 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed">‹</button>
+                    <span>{{ tx.current_page }} / {{ tx.last_page }}</span>
+                    <button @click="loadTransactions(tx.current_page + 1)" :disabled="tx.current_page >= tx.last_page"
+                        class="px-3 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed">›</button>
+                </div>
+            </div>
+        </div>
     </AdminLayout>
 </template>
 
 <script setup>
-import { useBranding } from '@/composables/useBranding'
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { ArrowDownTrayIcon, DocumentChartBarIcon, XMarkIcon } from '@heroicons/vue/24/outline'
+import { ArrowDownTrayIcon } from '@heroicons/vue/24/outline'
 import axios from 'axios'
 import * as XLSX from 'xlsx'
 import { route } from 'ziggy-js'
+import { useBranding } from '@/composables/useBranding'
+import { useFormat } from '@/composables/useFormat'
 
 const branding = useBranding()
-const showModal = ref(false)
-const loading = ref(false)
+const { formatPrice } = useFormat()
 
-const form = reactive({
-    start_date: '',
-    end_date: '',
-})
+// ── Period ──────────────────────────────────────────────────────────────
+const presets = [
+    { key: 'today', label: 'Hari ini' },
+    { key: '7d', label: '7 hari' },
+    { key: 'month', label: 'Bulan ini' },
+    { key: 'lastMonth', label: 'Bulan lalu' },
+]
 
-const errors = reactive({
-    start_date: '',
-    end_date: '',
-    general: '',
-})
+const toYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-function openModal() {
-    // Default to current month
+const range = reactive({ start: '', end: '' })
+const activePreset = ref('month')
+const validRange = computed(() => range.start && range.end && range.start <= range.end)
+
+function applyPreset(key) {
     const now = new Date()
-    const y = now.getFullYear()
-    const m = String(now.getMonth() + 1).padStart(2, '0')
-    const d = String(now.getDate()).padStart(2, '0')
-    form.start_date = `${y}-${m}-01`
-    form.end_date = `${y}-${m}-${d}`
-    clearErrors()
-    showModal.value = true
+    let start = now
+    let end = now
+    if (key === '7d') start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
+    if (key === 'month') start = new Date(now.getFullYear(), now.getMonth(), 1)
+    if (key === 'lastMonth') {
+        start = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+        end = new Date(now.getFullYear(), now.getMonth(), 0)
+    }
+    activePreset.value = key
+    range.start = toYmd(start)
+    range.end = toYmd(end)
+    reload()
 }
 
-function closeModal() {
-    if (loading.value) return
-    showModal.value = false
+function onCustomRange() {
+    activePreset.value = null
+    if (validRange.value) reload()
 }
 
-function clearErrors() {
-    errors.start_date = ''
-    errors.end_date = ''
-    errors.general = ''
+// ── Summary ─────────────────────────────────────────────────────────────
+const emptySummary = () => ({
+    kpi: { revenue: 0, orders: 0, avg_order: 0, discount: 0, change: { revenue: null, orders: null, avg_order: null, discount: null } },
+    trend: { granularity: 'day', points: [] },
+})
+
+const summary = ref(emptySummary())
+const loading = ref(false)
+const error = ref('')
+
+const maxRevenue = computed(() => Math.max(0, ...summary.value.trend.points.map((p) => p.revenue)))
+
+const barHeight = (value, max) => (max > 0 ? Math.max(value > 0 ? 3 : 0, (value / max) * 100) : 0)
+
+// Avoid unreadable x-axis labels on long periods.
+function labelFor(i, label) {
+    const n = summary.value.trend.points.length
+    const step = n > 20 ? Math.ceil(n / 10) : 1
+    return i % step === 0 ? label : ''
 }
 
-async function doExport() {
-    clearErrors()
+async function loadSummary() {
+    const { data } = await axios.get(route('admin.reports.summary'), {
+        params: { start_date: range.start, end_date: range.end },
+    })
+    summary.value = data
+}
 
-    if (!form.start_date) { errors.start_date = 'Tanggal awal wajib diisi.'; return }
-    if (!form.end_date)   { errors.end_date   = 'Tanggal akhir wajib diisi.'; return }
+// ── Transactions ────────────────────────────────────────────────────────
+const tx = ref({ data: [], current_page: 1, last_page: 1, total: 0 })
+const search = ref('')
+let searchTimer = null
 
+async function loadTransactions(page = 1) {
+    const { data } = await axios.get(route('admin.reports.transactions'), {
+        params: { start_date: range.start, end_date: range.end, search: search.value || undefined, page },
+    })
+    tx.value = data
+}
+
+function onSearch() {
+    clearTimeout(searchTimer)
+    searchTimer = setTimeout(() => validRange.value && run(() => loadTransactions(1)), 350)
+}
+
+async function run(fn) {
+    error.value = ''
     loading.value = true
     try {
-        const response = await axios.get(route('admin.reports.data'), {
-            params: { start_date: form.start_date, end_date: form.end_date },
-        })
-
-        const { orders, total_revenue, total_orders, start_date, end_date } = response.data
-
-        buildAndDownloadExcel({ orders, total_revenue, total_orders, start_date, end_date })
-        showModal.value = false
+        await fn()
     } catch (err) {
-        if (err.response?.status === 422) {
-            const validationErrors = err.response.data.errors || {}
-            errors.start_date = validationErrors.start_date?.[0] ?? ''
-            errors.end_date   = validationErrors.end_date?.[0]   ?? ''
-            if (!errors.start_date && !errors.end_date) {
-                errors.general = 'Terjadi kesalahan validasi.'
-            }
-        } else {
-            errors.general = 'Gagal mengambil data. Coba lagi.'
-        }
+        error.value = err.response?.status === 422
+            ? Object.values(err.response.data.errors ?? {})[0]?.[0] ?? 'Rentang tanggal tidak valid.'
+            : 'Gagal mengambil data. Coba lagi.'
     } finally {
         loading.value = false
     }
 }
 
-function buildAndDownloadExcel({ orders, total_revenue, total_orders, start_date, end_date }) {
-    const formatRupiah = (val) =>
-        new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(val)
+const reload = () => run(() => Promise.all([loadSummary(), loadTransactions(1)]))
 
-    // ── Title rows ─────────────────────────────────────────────────
+onMounted(() => applyPreset('month'))
+
+// ── Excel export ────────────────────────────────────────────────────────
+const exporting = ref(false)
+
+async function doExport() {
+    error.value = ''
+    exporting.value = true
+    try {
+        const { data } = await axios.get(route('admin.reports.data'), {
+            params: { start_date: range.start, end_date: range.end },
+        })
+        buildAndDownloadExcel(data)
+    } catch (err) {
+        error.value = 'Gagal mengekspor data. Coba lagi.'
+    } finally {
+        exporting.value = false
+    }
+}
+
+function buildAndDownloadExcel({ orders, total_revenue, total_orders, start_date, end_date }) {
     const titleRows = [
         [`LAPORAN PENJUALAN - ${(branding.value.name ?? 'Selera').toUpperCase()}`],
         [`Periode: ${start_date} s/d ${end_date}`],
         [`Total Pesanan Selesai: ${total_orders}`],
-        [`Total Pendapatan: ${formatRupiah(total_revenue)}`],
+        [`Total Pendapatan: ${formatPrice(total_revenue)}`],
         [],
     ]
 
-    // ── Header row ─────────────────────────────────────────────────
-    const headers = [
-        'No.',
-        'ID Pesanan',
-        'Nama Pelanggan',
-        'No. Telepon',
-        'Meja',
-        'Item Pesanan',
-        'Voucher',
-        'Diskon (Rp)',
-        'Total (Rp)',
-        'Waktu Pesanan',
-    ]
+    const headers = ['No.', 'ID Pesanan', 'Nama Pelanggan', 'No. Telepon', 'Meja', 'Item Pesanan', 'Voucher', 'Diskon (Rp)', 'Total (Rp)', 'Waktu Pesanan']
 
-    // ── Data rows ─────────────────────────────────────────────────
     const dataRows = orders.map((o, i) => [
         i + 1,
         o.id,
@@ -244,34 +274,13 @@ function buildAndDownloadExcel({ orders, total_revenue, total_orders, start_date
         o.created_at,
     ])
 
-    // ── Summary row ────────────────────────────────────────────────
-    const summaryRows = [
-        [],
-        ['', '', '', '', '', '', '', 'TOTAL PENDAPATAN', formatRupiah(total_revenue), ''],
-    ]
+    const summaryRows = [[], ['', '', '', '', '', '', '', 'TOTAL PENDAPATAN', formatPrice(total_revenue), '']]
 
-    const allRows = [...titleRows, headers, ...dataRows, ...summaryRows]
-
-    const ws = XLSX.utils.aoa_to_sheet(allRows)
-
-    // Column widths
-    ws['!cols'] = [
-        { wch: 5 },   // No.
-        { wch: 10 },  // ID
-        { wch: 22 },  // Nama
-        { wch: 16 },  // Telepon
-        { wch: 10 },  // Meja
-        { wch: 40 },  // Items
-        { wch: 12 },  // Voucher
-        { wch: 14 },  // Diskon
-        { wch: 16 },  // Total
-        { wch: 18 },  // Waktu
-    ]
+    const ws = XLSX.utils.aoa_to_sheet([...titleRows, headers, ...dataRows, ...summaryRows])
+    ws['!cols'] = [5, 10, 22, 16, 10, 40, 12, 14, 16, 18].map((wch) => ({ wch }))
 
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, ws, 'Laporan Penjualan')
-
-    const fileName = `laporan-penjualan_${form.start_date}_sd_${form.end_date}.xlsx`
-    XLSX.writeFile(wb, fileName)
+    XLSX.writeFile(wb, `laporan-penjualan_${range.start}_sd_${range.end}.xlsx`)
 }
 </script>

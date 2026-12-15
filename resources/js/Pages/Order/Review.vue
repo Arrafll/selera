@@ -45,7 +45,7 @@
           :disabled="submitting || !hasAnyAnswer"
           class="w-full mt-8 bg-brand-700 hover:bg-brand-600 disabled:opacity-50 text-white font-bold py-3 rounded-xl transition-colors"
         >
-          {{ submitting ? 'Mengirim...' : (alreadyAnswered ? 'Perbarui Penilaian' : 'Kirim Penilaian') }}
+          {{ submitting ? 'Mengirim...' : 'Kirim Penilaian' }}
         </button>
 
         <Link
@@ -94,8 +94,6 @@ const page = usePage()
 const flash = computed(() => page.props.flash ?? {})
 const submitting = ref(false)
 
-const alreadyAnswered = computed(() => Object.keys(props.answers ?? {}).length > 0)
-
 // Local editable copy, pre-filled from any answers already on record.
 const answers = reactive({})
 props.items.forEach((item) => {
@@ -122,7 +120,6 @@ function submitAnswers() {
 
   submitting.value = true
   router.post(route('orders.review.store', props.order.public_id), { answers: payload }, {
-    preserveScroll: true,
     onFinish: () => { submitting.value = false },
   })
 }

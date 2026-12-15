@@ -57,12 +57,8 @@
               </td>
               <td class="px-5 py-3 text-gray-500 text-xs">{{ formatDate(order.created_at) }}</td>
               <td class="px-5 py-3 text-center space-x-2">
-                <button @click="openDetail(order)" class="py-2 px-3 border border-blue-300 text-blue-700 bg-blue-50 rounded-md text-sm font-medium hover:bg-blue-100 hover:border-blue-400 active:bg-blue-200 transition focus:outline-none focus:ring-2 focus:ring-blue-300">
-                  Detail
-                </button>
-                <button @click="openStatus(order)" class="py-2 px-3 border border-brand-400 text-brand-700 bg-brand-50 rounded-md text-sm font-medium hover:bg-brand-100 hover:border-brand-500 active:bg-brand-200 transition focus:outline-none focus:ring-2 focus:ring-brand-300">
-                  Proses
-                </button>
+                <ActionButton :icon="EyeIcon" @click="openDetail(order)">Detail</ActionButton>
+                <ActionButton :icon="ClipboardDocumentCheckIcon" variant="primary" @click="openStatus(order)">Proses</ActionButton>
               </td>
             </tr>
             <tr v-if="filteredOrders.length === 0">
@@ -255,6 +251,8 @@ import { ref, computed } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
+import ActionButton from '@/Components/ActionButton.vue'
+import { EyeIcon, ClipboardDocumentCheckIcon } from '@heroicons/vue/24/outline'
 import StatusBadge from '@/Components/StatusBadge.vue'
 import { useFormat } from '@/composables/useFormat'
 

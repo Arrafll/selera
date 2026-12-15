@@ -117,22 +117,23 @@
                   </button>
 
                   <!-- Regenerate QR -->
-                  <button
+                  <ActionButton
                     v-if="editingId !== table.id"
+                    :icon="QrCodeIcon"
                     @click="confirmRegenerate(table)"
-                    class="py-2 px-3 border border-blue-300 text-blue-700 bg-blue-50 rounded-md text-sm font-medium hover:bg-blue-100 hover:border-blue-400 active:bg-blue-200 transition focus:outline-none focus:ring-2 focus:ring-blue-300"
                   >
                     Regenerasi QR
-                  </button>
+                  </ActionButton>
 
                   <!-- Delete -->
-                  <button
+                  <ActionButton
                     v-if="editingId !== table.id"
+                    :icon="TrashIcon"
+                    variant="danger"
                     @click="confirmDelete(table)"
-                    class="py-2 px-3 border border-red-300 text-red-600 bg-white rounded-md text-sm font-medium hover:bg-red-50 hover:border-red-400 active:bg-red-100 transition focus:outline-none focus:ring-2 focus:ring-red-300"
                   >
                     Hapus
-                  </button>
+                  </ActionButton>
                 </div>
               </td>
             </tr>
@@ -238,7 +239,8 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import { BuildingStorefrontIcon } from '@heroicons/vue/24/outline'
+import { BuildingStorefrontIcon, QrCodeIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import ActionButton from '@/Components/ActionButton.vue'
 import { route } from 'ziggy-js'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 

@@ -55,8 +55,10 @@ class AdminRouteIsolationTest extends TestCase
         'admin.recommendations.index' => true,
         'admin.review-submissions.index' => true,
         'admin.tables.index' => true,
-        'admin.reports.index' => false, // empty shell; its data comes from reports.data
+        'admin.reports.index' => false, // empty shell; its data comes from the JSON endpoints
         'admin.reports.data' => true,
+        'admin.reports.summary' => false, // aggregates only, no names; totals asserted below
+        'admin.reports.transactions' => true,
     ];
 
     private const STORE_ROUTES = [
@@ -199,7 +201,7 @@ class AdminRouteIsolationTest extends TestCase
     public function test_listing_pages_and_report_never_contain_another_restaurants_data(): void
     {
         foreach (self::LIST_ROUTES as $name => $showsOwnData) {
-            $query = $name === 'admin.reports.data'
+            $query = str_starts_with($name, 'admin.reports.') && $name !== 'admin.reports.index'
                 ? ['start_date' => '2000-01-01', 'end_date' => '2100-01-01']
                 : [];
 
@@ -218,6 +220,10 @@ class AdminRouteIsolationTest extends TestCase
     {
         $this->get(route('admin.reports.data', ['start_date' => '2000-01-01', 'end_date' => '2100-01-01']))
             ->assertJson(['total_orders' => 1, 'total_revenue' => 5000]);
+
+        $this->get(route('admin.reports.summary', ['start_date' => '2000-01-01', 'end_date' => '2100-01-01']))
+            ->assertJsonPath('kpi.orders', 1)
+            ->assertJsonPath('kpi.revenue', 5000);
 
         $this->get(route('admin.dashboard'))->assertInertia(fn ($page) => $page
             ->where('stats.orders_today', 1)

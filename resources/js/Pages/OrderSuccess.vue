@@ -65,6 +65,13 @@
         >
           Pesan Lagi
         </Link>
+        <Link
+          :href="route('orders.review.show', order.public_id)"
+          class="w-full mt-3 flex items-center justify-center gap-2 border-2 border-brand-700 text-brand-700 hover:bg-brand-50 font-bold py-3 rounded-xl transition-colors text-lg"
+        >
+          <ClipboardDocumentCheckIcon class="w-5 h-5" />
+          Beri Penilaian
+        </Link>
       </div>
     </main>
 </CustomerLayout>
@@ -74,6 +81,7 @@
 import { Link } from '@inertiajs/vue3'
 import CustomerLayout from '@/Layouts/CustomerLayout.vue'
 import AppFooter from '@/Components/AppFooter.vue'
+import { ClipboardDocumentCheckIcon } from '@heroicons/vue/24/outline'
 
 const props = defineProps({
   order: {

@@ -86,6 +86,12 @@ class MenuReviewController extends Controller
             }
         });
 
-        return back()->with('success', 'Terima kasih atas penilaian Anda!');
+        // Straight back to the menu of the table that placed the order.
+        $table = $order->table_id ? RestaurantTable::find($order->table_id) : null;
+
+        return ($table
+            ? redirect()->route('order.enter', ['qr_token' => $table->qr_token])
+            : redirect('/'))
+            ->with('success', 'Terima kasih atas penilaian Anda!');
     }
 }
